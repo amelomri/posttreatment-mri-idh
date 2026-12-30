@@ -1,0 +1,97 @@
+# Gate 0 of protocol v6 (29 November 2026; Section 9, stage 3) as approved by the supervisor (instruction of
+# 2026-11-29), implemented in g0/gate0.py. Written before any run with true labels; copied into PREREGISTRATION.md
+# ("Gate 0 criteria, protocol v6"). Hash-locked before Part B.
+
+protocol: v6 (29 November 2026)
+task: binary IDH (IDH-mutant 1, IDH-wildtype 0), documented IDH only
+unit: first post-treatment examination per patient (ALPTDG); the pre-operative examination (PDGM, RQ1)
+data: development folds 0-4 of the final split (outputs/split/FINAL.json); expert masks
+never_used: >-
+  the ALPTDG held-out set (46 patients), the 12 verified pre/post pairs in it, every PDGM patient linked to a held-out
+  ALPTDG patient, the PDGM held-out set, UCSD-PTGBM (Gate 0 reads only the *_dev tables)
+pooling: out-of-fold predictions pooled over the 5 folds
+
+feature_sets:
+  radiomics: PyRadiomics table (all regions and sequences) + region-absent indicators
+  stable_radiomics: radiomics restricted to features with ICC(2,1) > 0.5 between the two post-treatment visits,
+    estimated on the ALPTDG patients of the TRAINING folds only (both visits), recomputed for every outer fold
+  volumetric: B1 table (volumes, surfaces, sphericity, ratios)
+icc_threshold: 0.5
+
+# model name = <feature set>[+age]__<learner>; age = age at the examination (the only clinical input)
+# nested = one pipeline choosing classifier (L1 logistic regression, random forest, XGBoost, TabPFN), features and
+#          hyperparameters by inner cross-validation within the training folds (g0/models.py)
+models_alptdg:
+  age_only: {features: none, age: true, learner: logreg, role: reference}
+  radiomics+age__nested: {features: radiomics, age: true, learner: nested, role: PRIMARY}
+  radiomics__nested: {features: radiomics, age: false, learner: nested, role: secondary}
+  radiomics+age__l1_logreg: {features: radiomics, age: true, learner: l1_logreg, role: descriptive}
+  radiomics+age__random_forest: {features: radiomics, age: true, learner: random_forest, role: descriptive}
+  radiomics+age__xgboost: {features: radiomics, age: true, learner: xgboost, role: descriptive}
+  radiomics+age__tabpfn: {features: radiomics, age: true, learner: tabpfn, role: descriptive}
+  volumetric+age__logreg: {features: volumetric, age: true, learner: logreg, role: secondary}
+  stable_radiomics+age__nested: {features: stable_radiomics, age: true, learner: nested, role: secondary}
+models_pdgm: [age_only, radiomics+age__nested]      # RQ1, PDGM development folds, same pipeline
+
+primary:
+  model: radiomics+age__nested
+  reference: age_only
+  criterion: >-
+    met if the 95% patient-level bootstrap CI (2000 resamples) of the paired AUROC difference (radiomics plus age minus
+    age only), ALPTDG development folds, pooled out-of-fold predictions, is above zero (lower bound > 0)
+  if_not_met: "criterion not met; review with the supervisors"     # no termination
+
+inner_cv_folds: 3
+seed: 0
+bootstrap: 2000
+tabpfn_max_features: 100
+tabpfn_device: cpu          # same device for the shuffled run (Lambda) and the true run (Mac)
+
+separation_rule: >-
+  for each outer evaluation fold, every step fitted from data is fitted only on the other four folds: imputation,
+  feature scaling, feature removal and selection, hyperparameter tuning, classifier choice, the temporally stable
+  feature set (ICC) and the decision threshold. Intensity normalisation is per examination (its own brain voxels; no
+  parameter estimated across patients) and the PyRadiomics bin width is fixed. Checked automatically: every fit
+  records the patients it was fitted on (the run stops if one belongs to the outer fold), and the self-test verifies
+  that the fingerprint of every fitted object of an outer fold is unchanged when that fold's features and labels are
+  replaced.
+thresholds:
+  models: [age_only, radiomics+age__nested]   # ALPTDG and PDGM
+  per_fold: >-
+    the threshold of outer fold k is the Youden threshold of predictions produced by an inner cross-validation run
+    entirely within the other four folds (leave one of the four out: each inner model fitted on three folds predicts
+    the fourth), with the same pipeline; the original five-fold out-of-fold predictions are never reused for this
+  final_test: Youden threshold on all pooled out-of-fold development predictions, recorded and frozen for stage 6
+
+exploratory_codel:          # Part B step 6, after the primary analysis
+  population: IDH-mutant ALPTDG development patients with 1p/19q known (codeleted vs intact), first examination
+  models: [age_only, radiomics+age__nested]
+  report: AUROC with CI; labels by provenance (measured codeleted, measured intact, inferred intact) and the mean
+    predicted probability per provenance group; measured-labels-only refit as sensitivity analysis
+  shuffled_test: a random sample of development patients of the same size with permuted pseudo-labels (no genotype
+    information enters Part A)
+
+pairs:                      # RQ1 within-patient, development pairs only (never the 12 held-out pairs)
+  classifier: radiomics+age__nested   # ALPTDG fold model that excluded the patient, applied to both examinations
+  preoperative_cavity: absent         # RC features missing and RC__absent = 1 on the pre-operative examination
+  sensitivity_classifier: PDGM fold model (radiomics+age__nested) applied to both examinations
+  analysis: descriptive only (probability change; no inferential paired AUROC)
+
+encoder_eligible: out-of-fold predictions of the encoder-eligible development patients (20 expected; descriptive)
+
+sensitivity:
+  measured_labels_only: [age_only, radiomics+age__nested]   # refitted without inferred IDH labels
+  strata_time_since_surgery: median split of the ALPTDG development patients (descriptive, from the main OOF)
+
+shuffled_test:              # Part A, step 6
+  permutation_seeds: [1, 2, 3]      # labels permuted within each cohort
+  # One-sided rule (leak direction), amended 2026-11-29 20:58 CET before any use of the true labels (DECISIONS_LOG.md;
+  # PREREGISTRATION.md "Amendment before use of true labels"); replaces auc_range [0.35, 0.65] and the CI-fraction
+  # limit. FAIL only if any shuffled AUROC > max_auc OR the mean shuffled AUROC across models and permutations >
+  # max_mean_auc. Every value is reported, including those below 0.5: cross-validated AUROC on permuted labels is
+  # biased slightly below 0.5, which is not a sign of leakage. 95% CIs entirely above / below 0.5 are reported only.
+  max_auc: 0.65                     # any pooled AUROC (all models, both cohorts, measured-only refits, extra permutations)
+  max_mean_auc: 0.55                # mean of the pooled AUROCs of the 3 permutations (all models and analyses)
+  extra_permutations:               # extra check (Part A, Mac): one model, more permutations, same folds
+    model: radiomics+age__random_forest
+    seeds: [4, 23]                  # 20 new permutations (seeds 1-3 repeat the Lambda run)

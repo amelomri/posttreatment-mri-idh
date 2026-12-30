@@ -1,0 +1,57 @@
+# FINAL EVALUATION, Phase A (blind), on Lambda. Protocol v6; PREREGISTRATION.md (frozen copy e5000994…, with stage 6,
+# the amendment and the addendum); lock 507f14b8…; operational specifications of 10 Dec (df2ac56e…) and 11 Dec
+# (8c1887f1…). Hashed into the code SHA-256 of the final lock: any change after the freeze stops the run.
+# Phase A reads NO IDH or molecular label: inputs_final/ holds scan lists, paths, ages, eligibility, model and
+# checkpoint lists, the A0 development reference and the frozen split (to refuse development patients) only.
+# The frozen amendment kit (lambda_amend, code 085f2845…) is imported UNCHANGED for every step it already defines:
+# g12.detinf.deterministic / predict (rule B), g12.post._cond_one logic (via g12.rq3masks.conditions), g12.masks
+# build / predict / qc, radiogenomics.preprocess.process, radiogenomics.data.ScanSet.
+
+frozen:
+  amend_lock_sha256: 507f14b8   # prefix; full value in inputs_final/frozen_hashes.json
+  split_sha256: 70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2
+
+# ------------------------------------------------------------------------------------------- deep models
+variants: [armA, armC, robust, imaging_only]   # 15 fold models each (5 folds x 3 seeds); every condition
+multitask:
+  variant: multitask                           # Gates 1-2 configs/gate12.yaml "multitask" (read from inputs_final)
+  scope: alptdg_heldout_expert_visit1          # specification 1 + supplement 4: held-out set only, AUROC only
+floor_rows_per_model: 12                       # repeated pass in reverse order (as amendment B), reported
+floor_seed: 2026
+floor_tolerance: 0.01                          # fatal only above 0.01 (as amendment B)
+
+# ------------------------------------------------------------------------------------------- masks (A1)
+masks:
+  min_lesion_voxels: 100                       # QC (as g12.masks.qc); QC flags reported, never fatal
+  m1_chunk: 40                                 # M1 (5-fold ensemble) jobs split in chunks of this many examinations
+  indep_chunk: 70
+rq3:
+  small_et_voxels: [11, 200]
+  min_auto_et_voxels: 11
+
+# ------------------------------------------------------------------------------------------- radiomics (A3)
+radiomics:
+  scans_per_job: 8                             # examinations per job (all their conditions)
+  cohort_settings: UCSF-ALPTDG                 # condition masks are written in unified labels (identity map) and
+                                               # every examination is skull-stripped: brain mask = non-zero voxels
+
+# ------------------------------------------------------------------------------------------- A0 gate
+a0:
+  dev_patients: 3                              # development patients re-inferred on every instance (one per fold of
+  dev_folds: [0, 2, 4]                         # these folds, eligible, with at least one single correction)
+  tolerance: 0.0                               # exact: pass c and pass d agreed to 0.0 on 4,536 expert predictions
+  multitask_tolerance: 0.02                    # multi-task: no deterministic reference exists; vs its stored Gates 1-2
+                                               # out-of-fold probability (mixed precision), as rq3.expert_check_tolerance
+  radiomics_tolerance_relative: 1.0e-9           # A0 step 6: |a - b| <= tol * max(1, |b|) (features up to 1e10: 1 ulp = 2e-6)
+                                               # (Mac re-extraction: 2.98e-08)
+
+# ------------------------------------------------------------------------------------------- runner
+runner:
+  claim_stale_minutes: 75                      # > stuck_minutes: a live job is never taken over
+  stuck_minutes: 60                            # no heartbeat for 60 min: the instance stops (guard)
+  poll_seconds: 30
+  gpu_slots: 1                                 # one GPU job and one CPU job at a time per instance
+  cpu_slots: 1
+statistics:                                    # Phase B (Mac)
+  bootstrap: 2000
+  seed: 2026

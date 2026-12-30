@@ -1,0 +1,63 @@
+# Evaluation settings E1-E7 (Experiments). "val" is the cohort on which the best epoch / hyperparameters are chosen
+# (validation fold of the training patients, never the held-out set). Test sets use held-out patients only, except
+# the optional external cohorts, which are entirely test data. model_from: the setting whose trained models are used
+# (E3, E4, E6, E7 train nothing; train/val are kept for the classical baselines, which are cheap).
+
+# Endpoints (revised 2026-11-26 after the supervisor's review; PREREGISTRATION.md)
+primary_endpoint: "E2: AUC of binary IDH (IDH-mutant vs wildtype) on the UCSF-ALPTDG held-out scans (expert masks)"
+secondary_endpoints:
+  - "E2: macro-AUC of the 3-class WHO 2021 subtype on the UCSF-ALPTDG held-out scans"
+exploratory_endpoints:
+  - "E1: pre-operative 1p/19q (codeleted vs intact within IDH-mutant): 13 codeleted UCSF-PDGM patients"
+  - "E7: UCSD-PTGBM, binary IDH only, used once at the end: specificity and calibration"
+
+settings:
+  E1:
+    question: pre-operative baseline
+    train: [UCSF-PDGM]
+    val: [UCSF-PDGM]
+    test: [{cohort: UCSF-PDGM, split: heldout}]
+  E2:
+    question: RQ1 post-treatment
+    train: [UCSF-ALPTDG]
+    val: [UCSF-ALPTDG]
+    test: [{cohort: UCSF-ALPTDG, split: heldout}]
+  E3:
+    question: RQ1 paired, same patients before and after treatment
+    model_from: E5             # same training and validation data as E5: its models, no retraining
+    train: [UCSF-PDGM, UCSF-ALPTDG]
+    val: [UCSF-ALPTDG]
+    test: [{cohort: UCSF-PDGM, split: heldout, paired_only: true}, {cohort: UCSF-ALPTDG, split: heldout, paired_only: true}]
+  E4:
+    question: RQ2 transfer without post-treatment labels
+    model_from: E1             # same training and validation data as E1: its models, no retraining
+    train: [UCSF-PDGM]
+    val: [UCSF-PDGM]
+    test: [{cohort: UCSF-ALPTDG, split: heldout}]
+  E5:
+    question: RQ2 joint training, effect of the consistency loss
+    train: [UCSF-PDGM, UCSF-ALPTDG]
+    val: [UCSF-ALPTDG]
+    test: [{cohort: UCSF-PDGM, split: heldout}, {cohort: UCSF-ALPTDG, split: heldout}]
+  E6:
+    question: RQ3 mask robustness (model of E5, no retraining)
+    model_from: E5
+    test: [{cohort: UCSF-PDGM, split: heldout}, {cohort: UCSF-ALPTDG, split: heldout}]
+    masks: [expert, M1, OOF, "M2:0", "M2:1", "M2:2", "M2:3", "M2:4"]   # OOF: fold model that never saw the scan
+  E7:
+    question: external generalisation, binary IDH only (specificity, calibration), used once at the end
+    model_from: E5
+    test: [{cohort: UCSD-PTGBM, split: all}]   # LUMIERE dropped: 1 IDH-mutant patient (DATA.md)
+    masks: [OOF]                               # UCSD-PTGBM is part of BraTS 2024: use the out-of-fold mask
+
+splits:
+  seed: 2026
+  heldout_fraction: 0.20
+  n_folds: 5
+  stratify_by: [subtype, cohort_group, paired]
+
+statistics:
+  bootstrap: 2000            # patient-level (cluster) bootstrap
+  ci: 0.95
+  # Holm-corrected, primary endpoint (IDH AUC): age + radiomics (fixed in advance: the Gate 0 model) and B4
+  primary_comparisons: ["B_pyradiomics_expert+age_l1_logreg__idh", B4_multitask]

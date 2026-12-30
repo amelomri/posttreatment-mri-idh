@@ -1,0 +1,58 @@
+--- frozen src/radiogenomics/models/region_token.py	2026-11-26 10:13:28
++++ copy src/radiogenomics/models/region_token.py	2026-12-28 10:24:42
+@@ -5,7 +5,8 @@
+ pooling per region (ET, NETC, SNFH, RC, ring, whole lesion) -> + descriptor MLP + region embedding -> learned
+ "absent" token for regions with fewer than 11 voxels -> [CLS] + 6 tokens through a 4-layer Transformer -> 3-class
+ subtype head and a 64-d L2-normalised projection head on [CLS]. The last layer's [CLS] attention to each region token
+-is returned for the attention analysis.
++is returned for the attention analysis. Ablation A3 (model.token_mixer: mean; AMENDMENT_ablation_20261228.md): the
++same region tokens, then their mean instead of the [CLS] token and the Transformer (attn=None).
+ 
+ Age (model.age_input, all architectures, so that the image part is compared fairly): the scaled age at the scan and a
+ missing flag (data.py) go through a small MLP whose output is ADDED to the pooled representation before the subtype
+@@ -63,6 +64,9 @@
+         m = cfg["model"]
+         d = m["width"]
+         self.cfg = m
++        self.mixer = m.get("token_mixer", "transformer")      # ablation A3 (amendment 2026-12-28): "mean"
++        if self.mixer not in ("transformer", "mean"):
++            raise ValueError(f"model.token_mixer: {self.mixer}")
+         self.encoder = make_encoder(cfg, model_folder)
+         c = self.encoder.out_channels
+         self.stride = self.encoder.stride
+@@ -70,10 +74,12 @@
+         self.desc_mlp = nn.Sequential(nn.Linear(N_DESC, 64), nn.GELU(), nn.Linear(64, d))
+         self.region_emb = nn.Parameter(torch.zeros(len(REGIONS), d))
+         self.absent = nn.Parameter(torch.zeros(len(REGIONS), d))
+-        self.cls = nn.Parameter(torch.zeros(1, 1, d))
++        self.cls = nn.Parameter(torch.zeros(1, 1, d)) if self.mixer == "transformer" else None
+         for p in (self.region_emb, self.absent, self.cls):
+-            nn.init.trunc_normal_(p, std=0.02)
+-        self.blocks = nn.ModuleList([Block(d, m["heads"], m["mlp_ratio"], m["dropout"]) for _ in range(m["layers"])])
++            if p is not None:
++                nn.init.trunc_normal_(p, std=0.02)
++        n_layers = m["layers"] if self.mixer == "transformer" else 0      # A3: no [CLS] token, no Transformer
++        self.blocks = nn.ModuleList([Block(d, m["heads"], m["mlp_ratio"], m["dropout"]) for _ in range(n_layers)])
+         self.norm = nn.LayerNorm(d)
+         self.head = nn.Linear(d, 3)
+         self.proj = nn.Sequential(nn.Linear(d, d), nn.GELU(), nn.Linear(d, m["proj_dim"]))
+@@ -94,6 +100,9 @@
+             tok = torch.where(present, tok, self.absent[None].expand_as(tok))
+         else:                                                             # ablation 2: zero vector
+             tok = tok * present
++        if self.mixer == "mean":                                          # ablation A3: mean over ALL region tokens
++            h = self.age(self.norm(tok.mean(dim=1)), batch)               # (absent ones carry the absent token)
++            return dict(logits=self.head(h), z=F.normalize(self.proj(h), dim=-1), attn=None)
+         x = torch.cat([self.cls.expand(tok.shape[0], -1, -1), tok], dim=1)
+         attn = None
+         for blk in self.blocks:
+--- frozen configs/model.yaml	2026-11-26 10:13:48
++++ copy configs/model.yaml	2026-12-28 10:24:49
+@@ -13,6 +13,7 @@
+   proj_dim: 64
+   region_tokens: true        # false = ablation 1 (global average pooling of the whole crop)
+   absent_token: true         # false = ablation 2 (absent regions give zero vectors)
++  token_mixer: transformer   # mean = ablation A3 (region tokens averaged, no Transformer; amendment 2026-12-28)
+   descriptors: true          # region descriptors through a small MLP, added to each token
+   age_input: true            # age at the scan (+ missing flag) added before the head; ALL deep models (B3, B4 too),
+                              # so the comparison isolates the image part. Treatment variables: never (clinical.py)

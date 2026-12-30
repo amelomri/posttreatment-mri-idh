@@ -1,0 +1,8 @@
+Gate 0 code SHA-256 (g0.common.code_sha256: kit g0/*.py, configs/*.yaml, project src/radiogenomics/*.py)
+frozen (lock 2026-11-30 00:11:54 CET; used for the Gate 0 true run 00:12-00:57):
+  bc367730cbe771722490a0fab15c8ca40d88d18a07db8e84a9f34282fb92de18
+after the pair-selection fix (2026-11-30 06:01 CET; for later stages; Gate 0 not re-run):
+  984e3953fe413274905defd7ebce05863064844737892d8108a867927a7bfc36
+change: g0/gate0.py line 438 only: RQ1 pairs = verified pairs of the providers' mapping sheet (cohort_group "both"),
+  instead of every development patient with examinations in both cohorts. See DECISIONS_LOG.md (2026-11-30 06:01).
+g0/gate0.py SHA-256 after the fix: cc007f26e977212f3fa6caae234b50ddc92c1c2f56716ec18fb9533be96aba12

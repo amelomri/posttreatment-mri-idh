@@ -1,0 +1,18 @@
+# Documented resolutions of duplicate-check targets that the pre-specified rule (configs/dupcheck.yaml) left
+# "uncertain". Decided after the Lambda run gate0v6_20261129_1213, before any use of the true IDH labels.
+# A target listed here counts as decided in the Part A check (g0/parta_checks.py --mac). Split v2 is unchanged.
+resolutions:
+  - pair: [UCSF-PDGM:PID1534, UCSF-PDGM:PID1948]
+    score_S: 0.596
+    rule_result: uncertain (kept merged)
+    decision: LINKED (conservative)
+    effect: >-
+      both identifiers stay one patient (PID0930): same partition (development) and same cross-validation fold (fold 4)
+      in split v2 (SHA-256 70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2), which is unchanged
+    rationale: >-
+      S lies in the grey zone (0.572 < S <= 0.612: above the 99th percentile of different-patient PDGM-PDGM pairs, not
+      above their maximum, and below the same-patient range starting at 0.700). The other evidence (lesion Dice 0,
+      lesion centres 72 mm apart) suggests different patients, but linking cannot cause leakage and avoids changing
+      the rule after seeing the score.
+    decided: 2026-11-29 20:58 CET
+    decided_by: the investigator (instruction of 2026-11-29 after the Lambda run), before any true-label analysis

@@ -1,0 +1,11 @@
+model,fold,max_abs_diff_vs_gate0,expert_feature_max_abs_diff
+radiomics+age__nested,0,0.0,2.9802322387695312e-08
+radiomics+age__nested,1,0.0,2.9802322387695312e-08
+radiomics+age__nested,2,0.0,2.9802322387695312e-08
+radiomics+age__nested,3,0.0,2.9802322387695312e-08
+radiomics+age__nested,4,0.0,2.9802322387695312e-08
+volumetric+age__logreg,0,0.0,2.9802322387695312e-08
+volumetric+age__logreg,1,0.0,2.9802322387695312e-08
+volumetric+age__logreg,2,0.0,2.9802322387695312e-08
+volumetric+age__logreg,3,0.0,2.9802322387695312e-08
+volumetric+age__logreg,4,0.0,2.9802322387695312e-08

@@ -1,0 +1,8 @@
+{
+ "code_sha256": "0777a8da5a273d499376e23c813962ea44e4be7bf2b11e9fbae8dc2c28648784",
+ "gate0_kit_sha256": "e9582fffd902332195bb5a62a88cfc48488c1dd84e297e510b906cca636e28b7",
+ "inputs_sums_sha256": "19a52d92ca66177bea147e60d1a9ba28af7b317f19cc23154ddb5da61abc9e82",
+ "addendum": "IMPLEMENTATION_ADDENDUM_2026-12-11.md",
+ "addendum_sha256": "6ab0d187152b20458a2cba276cd2694fe68bee54fa117e9e7550334bcf321926",
+ "lock_written": "2026-12-18 22:07:09"
+}

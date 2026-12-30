@@ -1,0 +1,38 @@
+# Image check of the suspected duplicate identifiers (protocol v5 Section 10 point 8; protocol v6 Section 4). Rule
+# fixed before running. Input: inputs/datacheck/frozen/work/suspected_links.csv (23 clinical-rule pairs; the
+# BraTS-confirmed pair PID0202/PID0203 is already confirmed and not re-tested). No label and no model output is used.
+# (2026-11-29: free-text values quoted; the unquoted "lesion masks: nearest neighbour" made the file invalid YAML,
+#  found by the local test.)
+
+image: "T1c, inside the brain mask, z-scored, resampled to 2 mm (lesion masks by nearest neighbour)"
+pair_types:
+  AA: {what: ALPTDG vs ALPTDG, registration: none}       # both in the same atlas grid (checked; rigid if not)
+  PP: {what: PDGM vs PDGM, registration: rigid}           # native FLAIR space per patient
+  PA: {what: PDGM vs ALPTDG, registration: affine}        # native space vs atlas space
+score: >-
+  S = Pearson correlation (NCC) of the T1c intensities inside the overlap of the two brain masks after registration;
+  for identifiers with several scans the maximum over the scan combinations
+supporting: "brain-mask Dice, whole-lesion Dice and lesion centroid distance (mm) after registration (reported only)"
+
+calibration:                       # same score, same procedure
+  same_patient:
+    AA: "time point 1 vs time point 2 of ALPTDG patients not in any suspected pair (150 patients)"
+    PP: "the 6 PDGM follow-up scans (_FU) vs the same patient's pre-operative scan"
+    PA: "the 58 verified PDGM-ALPTDG pairs of the providers' mapping sheet"
+  different_patient:               # random pairs of patients not linked or suspected
+    AA: 400
+    PP: 200
+    PA: 200
+  seed: 2026
+
+decision:
+  confirmed: "S > the maximum S of all different-patient pairs of that type"
+  rejected: >-
+    S <= the 99th percentile of the different-patient pairs AND S < the 1st percentile of the same-patient pairs
+    (the minimum if fewer than 20 same-patient pairs)
+  uncertain: "otherwise -> kept merged (conservative: the identifiers stay in one fold)"
+groups: "identifiers stay one patient if connected by non-rejected links (mapping-sheet links are never removed)"
+split_update: >-
+  a rejected link splits the patient; each part keeps the partition of the merged patient (minimal change); a part
+  that gets a documented IDH status although the merged patient was excluded goes to the development fold with the
+  fewest patients of the same IDH status in its cohort group. New SHA-256 recorded; every change listed.

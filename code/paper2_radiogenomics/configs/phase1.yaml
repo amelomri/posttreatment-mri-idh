@@ -1,0 +1,43 @@
+# Phase 1: feasibility gates before the full grid (PREREGISTRATION.md, "Phase 1"). Written BEFORE any result is
+# seen (revised 2026-11-26 after the supervisor's review); do not change after the first gate has run. All gates use
+# the 5 cross-validation folds only (out-of-fold predictions pooled over the 5 folds, patient-level bootstrap 95% CIs,
+# 2000 resamples); the held-out set stays locked (io_utils.require_heldout_unlocked). Primary metric: AUC of binary
+# IDH (IDH-mutant vs wildtype) on post-treatment scans (UCSF-ALPTDG). The 3-class subtype is reported as secondary.
+# Reports: python -m radiogenomics.phase1 gate0|gate1|gate2|rq3 -> work/tables/phase1_*.csv, phase1_report.md
+
+gate0:                         # laptop, CPU, expert masks (laptop/README.md; scripts/07_classical.sh)
+  setting: E2
+  cohort: UCSF-ALPTDG
+  model: B_pyradiomics_expert+age_l1_logreg__idh   # age + radiomics, fixed in advance (no choice of the best model)
+  reference: B_age_logreg__idh                    # age only
+  # PASS if the 95% CI of AUC(model) - AUC(reference) lies above 0 (lower bound > 0). The other models (B1, RF,
+  # XGBoost, TabPFN, with and without age) are reported, not used for the decision.
+
+gate1:                         # Lambda, E2, seed 0, 5 folds (scripts/grid_phase1.txt)
+  setting: E2
+  cohort: UCSF-ALPTDG
+  compare_with: [B4_multitask, B_pyradiomics_expert+age_l1_logreg__idh]   # deep baseline; age + radiomics (gate 0)
+  # PASS if proposed - each comparator >= min_diff (point estimate, best epoch); the 95% CIs are reported and a
+  # difference whose lower bound is > 0 is called "clear". With require_ci_above_zero: true, PASS needs both clear.
+  min_diff: 0.0
+  require_ci_above_zero: false
+
+gate2:                         # Lambda, E2, seed 0, 5 folds: proposed vs ablation 3 (no SupCon loss)
+  setting: E2
+  cohort: UCSF-ALPTDG
+  ablation: abl3_no_supcon
+  # PASS if the SupCon loss improves the post-treatment IDH AUC (difference > min_auc_diff) OR the agreement between
+  # the two post-treatment time points (Cohen's kappa of the predicted IDH status higher, or mean |dp(IDH)| lower).
+  # A difference whose CI includes 0 is reported as "not clear".
+  min_auc_diff: 0.0
+
+split_checks:                  # audit.py splits: patients of each class per validation fold (with a scan of the cohort)
+  min_patients_per_class_per_fold: {UCSF-ALPTDG: 5, UCSF-PDGM: 2}   # below: warning; a class absent: failure
+
+duplicates:                    # audit.py dups (calibrated on the 62 linked pairs of the real tables, 2026-11-22)
+  survival_tolerance_days: 7   # linked pairs: 0-4 days
+  age_tolerance_years: 1.5     # age at diagnosis; ages are whole years
+  location_threshold_fallback: 0.15   # lesion-position distance if fewer than 5 linked pairs have images
+
+epochs_check:
+  late_best_fraction: 0.8      # warn if the best validation epoch is in the last 20% of training (raise epochs)

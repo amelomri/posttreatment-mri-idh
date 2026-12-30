@@ -1,0 +1,69 @@
+# Region-token CNN-Transformer (Method 4.3-4.6) and the deep baselines B3/B4. Variants are defined at the bottom;
+# each variant overrides only the keys it changes.
+
+model:
+  encoder: nnunet            # nnunet | random  (same architecture: nnU-Net PlainConvUNet encoder, stages 0-2)
+  encoder_fold: 0            # which fold model initialises the encoder (genotype labels were never used to train it)
+  encoder_stages: 3          # stages 0..2 -> 128 channels at 1/4 resolution
+  width: 128
+  layers: 4
+  heads: 4
+  mlp_ratio: 2
+  dropout: 0.1
+  proj_dim: 64
+  region_tokens: true        # false = ablation 1 (global average pooling of the whole crop)
+  absent_token: true         # false = ablation 2 (absent regions give zero vectors)
+  token_mixer: transformer   # mean = ablation A3 (region tokens averaged, no Transformer; amendment 2026-12-28)
+  descriptors: true          # region descriptors through a small MLP, added to each token
+  age_input: true            # age at the scan (+ missing flag) added before the head; ALL deep models (B3, B4 too),
+                             # so the comparison isolates the image part. Treatment variables: never (clinical.py)
+
+loss:
+  lambda_supcon: 0.5         # supervised contrastive loss on the binary IDH label (losses.supcon); 0 = ablation 3
+  lambda_agree: 0.1          # symmetric KL between the two scans of a patient; 0 = ablation 4
+  tau: 0.1                   # SupCon temperature
+  class_weights: inverse_frequency   # of the sampled class distribution (IDH-balanced batches), training fold
+
+masks:
+  train: sample              # sample = expert with p=0.5, else a fold-model mask with 1-2 voxel morphology;
+                             # expert = ablation 5 (expert masks only)
+  eval: expert               # main results; RQ3 evaluates expert, M1 and M2:0..4
+
+train:
+  epochs: 150                # pretrained encoder, about 150-650 training scans; check in the timed run that the
+                             # best epoch (log.csv) is not in the last 20%, else raise it before the grid
+  batch_size: 8
+  sampler: idh_balanced      # data.BalancedPairSampler: IDH-wildtype and IDH-mutant patients alternate; both scans of
+                             # a patient (two drawn per epoch if more) in the same batch
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  schedule: cosine
+  warmup_epochs: 5
+  amp: bf16
+  grad_clip: 1.0
+  val_every: 5               # epochs
+  num_workers: 16             # Lambda A10 instance: 30 vCPUs; about 0.4 s CPU per sample (measured on the Mac)
+  select_metric: idh_auc     # best validation IDH AUC (primary endpoint) within the training fold
+  seeds: [0, 1, 2]
+
+augment:
+  flip: 0.5                  # per axis
+  rotate_deg: 15
+  rotate_in_batch: true      # the rotation runs batched on the GPU in train.py (about 75% of the CPU time per sample
+                             # otherwise); the angles are drawn per sample as before; intensity changes now precede it
+  intensity_scale: [0.9, 1.1]
+  intensity_shift: [-0.1, 0.1]
+  gamma: [0.8, 1.25]
+  p_intensity: 0.5
+
+variants:
+  proposed: {}
+  abl1_no_region_tokens: {model: {region_tokens: false}}
+  abl2_no_absent_token: {model: {absent_token: false}}
+  abl3_no_supcon: {loss: {lambda_supcon: 0.0}}
+  abl4_no_agreement: {loss: {lambda_agree: 0.0}}
+  abl5_expert_masks_only: {masks: {train: expert}}
+  abl6_random_encoder: {model: {encoder: random}}   # mandatory (supervisor): what the nnU-Net initialisation adds
+  abl7_no_age: {model: {age_input: false}}          # image only
+  B3_resnet18: {model: {arch: resnet18, lesion_channel: true}, loss: {lambda_supcon: 0.0, lambda_agree: 0.0}, masks: {train: expert}}
+  B4_multitask: {model: {arch: multitask, seg_weight: 1.0, bottleneck_layers: 2}, loss: {lambda_supcon: 0.0, lambda_agree: 0.0}, masks: {train: expert}}

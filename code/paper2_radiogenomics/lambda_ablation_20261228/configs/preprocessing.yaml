@@ -1,0 +1,21 @@
+# Preprocessing (Method 4.1) and region definitions (Method 4.2). Fixed before any training.
+
+channels: [t1n, t1c, t2w, t2f, sub]   # sub = clip(t1c - t1n, 0) on raw intensities: the 5th nnU-Net input channel
+target_spacing_mm: [1.0, 1.0, 1.0]     # all cohorts are expected at 1 mm; anything else is resampled (and logged)
+orientation: RAS                       # every volume is re-oriented to the closest canonical (RAS) orientation
+normalisation: zscore_in_brain         # per channel, inside the brain mask (nnU-Net ZScoreNormalization, nonzero mask)
+
+crop:
+  margin_mm: 16                        # around the whole lesion (all labels, incl. RC)
+  cache_extra_mm: 8                    # extra margin stored in the cache so that mask jitter/morphology fits
+  size: [128, 128, 128]                # crops larger than this are downscaled (isotropically), smaller ones padded
+
+regions: [ET, NETC, SNFH, RC, ring, whole]
+ring_mm: 5                             # peritumoural ring: shell of 5 mm around the whole lesion, inside the brain
+absent_min_voxels: 11                  # a region with fewer voxels is "absent" (learned absent token)
+
+unified_labels: {NETC: 1, SNFH: 2, ET: 3, RC: 4}   # = nnU-Net label values of the segmentation models
+
+mask_sampling:                         # segmentation-robust training (Method 4.5)
+  p_expert: 0.5                        # otherwise one of the five fold-model masks (M2)
+  morph_max_voxels: 2                  # random dilation or erosion of 1..2 voxels applied to the sampled fold mask

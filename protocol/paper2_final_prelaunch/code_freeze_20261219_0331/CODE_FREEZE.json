@@ -1,0 +1,6 @@
+{"frozen": "2026-12-19 03:31:33 CET", "code_sha256": "5af4cd830a0f19f9b8f1eaa4148b0897f927a2b71168584c737c5bd610259af8", "gate0_kit_sha256": "e9582fffd902332195bb5a62a88cfc48488c1dd84e297e510b906cca636e28b7",
+ "amendment_lock_verify": "lock OK: frozen 2026-12-07 10:06:16 CET, code 085f284564f1cce6..., prereg e500099436cb6f10...", "archive": "lambda_final.tar.gz", "archive_sha256": "1b445f3ea1a4b2f97e3140b6e74b635ead6692a57b18184f503dbb7798d87c17",
+ "rehearsal_reports": {"REHEARSAL_SUMMARY.md": "2bd9d7c5317c3ae9b5ecfaeafc6d35fe158aab53b7294ee84ce7498e6cfe99d6",
+                       "REHEARSAL_B_DEV.md": "705ea00a3f39f8714a8f7ff15b01ecfad736e17b8bd7f15a1d769edf6a9457b3",
+                       "REHEARSAL_PHASE_A.md": "a99ff5e16847c58c845e81f4faa5b65ee886cc60e66d880f4cdd02a690a9fcd7",
+                       "REHEARSAL_PHASE_B.md": "c20feb0775cb2faf69267d5acb12b970cdc9ac2931386c092135cb166cdd453a"}}

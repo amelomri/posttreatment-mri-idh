@@ -1,0 +1,8 @@
+# Phase 1 grid (scripts/08_deep.sh, default PHASE=1): Gates 1 and 2, E2 (post-treatment, the primary setting), seed 0,
+# all 5 folds = 15 runs. The proposed runs serve both gates. Then the script writes the gate reports and STOPS for the
+# decision (PREREGISTRATION.md "Phase 1"; criteria configs/phase1.yaml).
+#
+# setting  variant                  seeds
+E2         proposed                 0         # Gates 1 and 2
+E2         B4_multitask             0         # Gate 1 (also compared with age + radiomics from Gate 0)
+E2         abl3_no_supcon           0         # Gate 2: without the supervised contrastive loss

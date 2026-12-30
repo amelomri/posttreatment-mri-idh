@@ -1,0 +1,8 @@
+# Segmentation baseline: the five nnU-Net v2 fold models (3D full resolution) of the earlier study, trained on the
+# BraTS 2024 cross-validation pool, which produced the out-of-fold automatic masks.
+# Package versions: not recorded.
+# Known from the files of this repository:
+#   - nnU-Net v2 (the earlier study's fork of nnU-Net v2);
+#   - the SHA-256 of the five fold models and of the independent nnU-Net are in
+#     protocol/paper2_final_bundle/inputs/nnunet_sha256.json (weights not included);
+#   - the plans and dataset description are in code/paper2_radiogenomics/models/nnunet_v1/ (plans.json, dataset.json).

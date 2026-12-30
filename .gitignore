@@ -1,0 +1,44 @@
+# images and masks
+*.nii
+*.nii.gz
+*.dcm
+*.nrrd
+*.mha
+*.mhd
+*.mgz
+*.npy
+*.npz
+# model weights and serialised models
+*.pt
+*.pth
+*.ckpt
+*.pkl
+*.pickle
+*.joblib
+*.onnx
+*.safetensors
+*.h5
+*.hdf5
+# data tables
+*.parquet
+*.feather
+*.xlsx
+*.xls
+# logs
+*.log
+*.console
+# credentials and keys
+.env*
+*.env
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+known_hosts
+.ssh/
+.lambda*
+.session*
+# caches and system files
+__pycache__/
+*.pyc
+.DS_Store

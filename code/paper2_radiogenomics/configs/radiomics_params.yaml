@@ -1,0 +1,26 @@
+# PyRadiomics settings for baseline B2 (IBSI-compliant feature definitions). Images are the preprocessed crops
+# (1 mm, z-scored inside the brain), so no further normalisation or resampling is done here.
+setting:
+  binWidth: 0.1              # in z-score units (about 60 bins over +-3 SD)
+  normalize: false           # already z-scored
+  resampledPixelSpacing: null
+  interpolator: sitkBSpline
+  label: 1
+  minimumROIDimensions: 2
+  minimumROISize: 11         # same threshold as the absent-region rule
+  correctMask: true
+  geometryTolerance: 0.0001
+  force2D: false
+  voxelArrayShift: 0
+
+imageType:
+  Original: {}
+
+featureClass:
+  shape: []                  # computed once per region (independent of the channel)
+  firstorder: []
+  glcm: []
+  glrlm: []
+  glszm: []
+  gldm: []
+  ngtdm: []

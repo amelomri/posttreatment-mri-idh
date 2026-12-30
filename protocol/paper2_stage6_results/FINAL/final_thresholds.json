@@ -1,0 +1,32 @@
+{
+ "written": "2026-12-03 07:01:46",
+ "thresholds": {
+  "radiomics+age__nested": {
+   "threshold": 0.4886474609375,
+   "source": "Gate 0 pooled out-of-fold (n=189)"
+  },
+  "volumetric+age__logreg": {
+   "threshold": 0.5040985757093337,
+   "source": "Gate 0 pooled out-of-fold (n=189)"
+  },
+  "age_only": {
+   "threshold": 0.5121933654192455,
+   "source": "Gate 0 pooled out-of-fold (n=189)"
+  },
+  "armA": {
+   "threshold": 0.3950314883333333,
+   "n_seeds": 3,
+   "source": "pooled out-of-fold development predictions, visit 1, mean over seeds (n=189)"
+  },
+  "armC": {
+   "threshold": 0.5243988603333333,
+   "n_seeds": 3,
+   "source": "pooled out-of-fold development predictions, visit 1, mean over seeds (n=189)"
+  },
+  "robust": {
+   "threshold": 0.6203558273333334,
+   "n_seeds": 3,
+   "source": "pooled out-of-fold development predictions, visit 1, mean over seeds (n=189)"
+  }
+ }
+}

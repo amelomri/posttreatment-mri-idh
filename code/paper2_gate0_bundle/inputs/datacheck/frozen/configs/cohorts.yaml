@@ -1,0 +1,114 @@
+# How to read each cohort after download (used by src/radiogenomics/cohorts.py). Facts checked on 2026-11-13 are noted;
+# every value marked VERIFY could not be checked before download: cohorts.py stops with a clear message (and lists
+# what it found) until it is filled in. Sequence entries are lists of candidate file names, the first existing wins.
+# case_regex runs on each case folder name and must define <case>; <patient> and <timepoint> are optional.
+
+UCSF-PDGM:            # TCIA, CC BY 4.0, NIfTI; all contrasts registered to the T2-FLAIR space at 1 mm, skull-stripped
+  enabled: true
+  role: pre-operative
+  case_glob: "UCSF-PDGM-*_nifti"
+  case_regex: "^(?P<case>(?P<patient>UCSF-PDGM-\\d+)(?:_(?P<timepoint>FU\\d+d))?)_nifti$"
+  exclude_timepoint_regex: "^FU"          # 6 early follow-up scans (e.g. _FU007d): not pre-operative
+  key_regex: "UCSF-PDGM-(\\d+)"           # metadata IDs have 3 digits (PID1494), folders 4 (PID1494)
+  key_format: "UCSF-PDGM-{:04d}"
+  sequences:
+    t1n: ["{case}_T1.nii.gz"]
+    t1c: ["{case}_T1c.nii.gz"]
+    t2w: ["{case}_T2.nii.gz"]
+    t2f: ["{case}_FLAIR.nii.gz"]
+  expert_mask: ["{case}_tumor_segmentation.nii.gz"]
+  brain_mask: ["{case}_brain_segmentation.nii.gz"]
+  label_map: "1:1,2:2,4:3"                 # VERIFY on 3 cases (BraTS 2021 convention 1 necrosis/NET, 2 edema, 4 ET); no RC
+  clinical:
+    file: UCSF-PDGM-metadata_v5.csv       # https://www.cancerimagingarchive.net/wp-content/uploads/UCSF-PDGM-metadata_v5.csv
+    encoding: latin-1
+    key_col: ID
+    key_level: patient
+    drop_key_regex: "_FU"                  # follow-up rows of the metadata
+    diagnosis_col: "Final pathologic diagnosis (WHO 2021)"
+    idh_col: IDH
+    codel_col: "1p/19q"
+    mgmt_col: "MGMT status"
+    grade_col: "WHO CNS Grade"
+    brats_col: "BraTS21 ID"                # 298 PDGM patients are in BraTS 2021/2023 (pre-operative)
+    extra:                                 # manifest columns for the duplicate-patient check (audit.py dups)
+      sex: Sex                             # M / F
+      age: "Age at MRI"                    # years, at the pre-operative MRI
+      dead: "1-dead 0-alive"
+      os_days: OS                          # days from diagnosis to death or last follow-up
+      mgmt_index: "MGMT index"
+      eor: EOR                             # GTR / STR / biopsy
+
+UCSF-ALPTDG:          # UCSF imaging datasets portal, data use agreement; UCSF_POSTOP_GLIOMA_DATASET_FINAL_v1.0.zip
+  enabled: true       # (checked on the download, 2026-11-21): 298 patient folders PID0001-PID0299, each with both time
+  role: post-treatment  # points; images 240x240x155, 1 mm, LPS, float64; expert masks labels 0-4
+  case_glob: "[0-9][0-9][0-9][0-9][0-9][0-9]"    # patient folders, e.g. PID0001/
+  scan_glob: "*_flair.nii.gz"            # one scan per time point inside the folder: PID0001_time1_flair.nii.gz -> PID0001_time1
+  case_regex: "^(?P<case>(?P<patient>\\d{6})_time(?P<timepoint>\\d))$"   # case PID0001_time1
+  key_regex: "(\\d{6})"                          # SubjectID PID0001 (also if read as PID0001.0)
+  key_format: "{:d}"
+  sequences:          # not used: {case}_t1ce-t1 (T1c minus T1), {patient}_{flair,t1ce}_subtraction[_seg] (change maps)
+    t1n: ["{case}_t1.nii.gz"]
+    t1c: ["{case}_t1ce.nii.gz"]
+    t2w: ["{case}_t2.nii.gz"]
+    t2f: ["{case}_flair.nii.gz"]
+  expert_mask: ["{case}_seg.nii.gz"]
+  brain_mask: []                           # skull-stripped (BraTS-like); brain = non-zero voxels
+  label_map: "1:1,2:2,3:3,4:4"             # 1 necrosis, 2 edema (SNFH), 3 enhancing, 4 resection cavity
+  clinical:
+    file: "UCSF_PostopGlioma_Table S1 R1 V5.0_UNBLINDED_FINAL.xlsx"   # in the zip, next to the patient folders
+    sheet: "Clinical Info"                 # one row per patient (298); sheet UCSF-LPTDG has one row per scan
+    key_col: SubjectID
+    key_level: patient
+    diagnosis_col: "WHO 2021 Diagnosis"    # Glioblastoma, Oligodendroglioma, IDH mut Astrocytoma, Glioma NOS, ...
+    idh_col: IDH                           # mut / WT / empty (79 patients)
+    codel_col: 1p19q                       # codel / intact / empty
+    mgmt_col: MGMT                         # positive / unmethylated / empty
+    grade_col: Grade
+    pdgm_col: null
+    extra:                                 # manifest columns for the duplicate-patient check (audit.py dups)
+      days_since_surgery: "Days from 1st surgery/DX  to 1st scan"   # [sic] two spaces before "to"
+      death_from_scan1: "Days from death to 1st scan"                # negative = death after scan 1
+      mgmt_index: "MGMT methylation index"
+      eor: "EOR at 1st SX"                 # GTR / STR / BX / MRI
+      # treatment: DESCRIPTIVE ONLY (strata and sensitivity analyses, data_checks.py, phase1.py). Never a model input:
+      # treatment is chosen according to the genotype and would leak the label (classical.py refuses these columns)
+      days_scan1_to_scan2: "Days from 1st scan to 2nd scan"
+      days_scan1_to_rt: "Days from 1st scan to 1st RT start (neg = RT first)"
+      chemo_type: "1st Chemo type"
+      days_chemo_to_scan1: "Days from 1st chemo start to 1st scan"     # positive = chemo started before scan 1
+      on_tx_scan1: "On tx at 1st scan (c = chemo, rt, n = none)"
+      on_tx_scan2: "On tx at 2nd scan (c = chemo, rt, n = none)"
+      n_surgeries: "Number of surgeries"
+    scan_table:                            # one row per scan: sex and age at the scan
+      sheet: "UCSF-LPTDG"
+      key_col: "Full ID"                   # PID0001_time1
+      extra: {sex: "Patient Sex", age: "Patient Age"}
+    pdgm_links:                            # 62 rows; PDGM IDs with 3 digits (PID1507). Two ALPTDG patients map
+      sheet: "UCSF-PDGM Mapping"           # to PID1570 and PID0015 maps to PID1614 and PID1877: step 3 merges each
+      alptdg_col: "UCSF-LPTDG ID"          # chain into one patient (no leakage between folds)
+      pdgm_col: "UCSF-PDGM ID"
+    # sheet TrainTestSplit (248 TRAIN / 50 TEST) is the benchmark's split; not used (step 3 makes the project split)
+
+UCSD-PTGBM:           # TCIA, CC BY 4.0, NIfTI registered to MNI 256^3 at 1 mm; external test (E7), used ONCE at the end
+  enabled: false      # binary IDH only (12-13 IDH-mutant patients): specificity and calibration; not needed for Gate 0
+  role: external
+  case_glob: "*"
+  case_regex: "VERIFY"                     # clinical IDs look like PID1316_01 (_01.._04 = time point)
+  sequences: {t1n: [VERIFY], t1c: [VERIFY], t2w: [VERIFY], t2f: [VERIFY]}
+  expert_mask: [VERIFY]
+  brain_mask: []
+  label_map: VERIFY                        # BraTS-style compartments incl. resection cavity; values not verified
+  clinical:
+    file: UCSD_PTGBM-clinical-information_v3_2026-12-Mar.xlsx   # use v3 only (earlier versions had wrong IDs)
+    sheet: "Cinical info"                  # [sic]
+    key_col: ID
+    key_level: case
+    diagnosis_col: "WHO 2021 Diagnosis"
+    idh_col: IDH
+    codel_col: 1p19q
+    mgmt_col: MGMT
+    brats_col: "BraTS ID"                  # every UCSD-PTGBM scan has a BraTS-GLI ID (part of BraTS 2024; checked v3)
+
+LUMIERE:              # not used: 1 IDH-mutant patient of 91 (IDH: 57 wild type, 1 R132H, 10 to be sequenced, 23 n/a),
+  enabled: false      # no 1p/19q, images in native space (not co-registered), automated masks only

@@ -1,0 +1,13 @@
+# Gate 0 environment (pinned). On Lambda: venv with --system-site-packages on top of Lambda Stack (its PyTorch is used by
+# TabPFN; torch is never pip-installed). PyRadiomics 3.1.0 is installed from its git tag by setup_env.sh.
+numpy==1.26.4
+pandas==2.2.3
+scipy==1.13.1
+scikit-learn==1.5.2
+xgboost==2.1.4
+pyarrow==17.0.0
+nibabel==5.3.2
+SimpleITK==2.4.1
+openpyxl==3.1.5
+PyYAML==6.0.2
+matplotlib==3.9.4

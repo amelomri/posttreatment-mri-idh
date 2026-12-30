@@ -1,0 +1,20 @@
+# Training grid of step 8 (read by scripts/08_deep.sh and scripts/09_predict_evaluate.sh), in order of priority.
+# One line = setting, variant, seeds; every seed is trained on the 5 folds. 155 runs (15 of them = Phase 1, skipped
+# when done). E3 and E4 train nothing (same training data as E5 and E1: experiments.yaml model_from); E6/E7 use the
+# E5 models. Seeds: 3 where results are compared (primary comparisons, the two loss ablations, the mandatory
+# random-initialisation ablation, RQ2, RQ3); other architecture ablations 1 seed.
+#
+# setting  variant                  seeds
+E2         proposed                 0 1 2     # primary endpoint (binary IDH, post-treatment)
+E2         B4_multitask             0 1 2     # primary comparison (with age + radiomics from step 7)
+E2         abl3_no_supcon           0 1 2     # without the supervised contrastive loss (Gate 2)
+E2         abl4_no_agreement        0 1 2     # without the same-patient agreement loss
+E2         abl6_random_encoder      0 1 2     # random initialisation (mandatory)
+E5         proposed                 0 1 2     # RQ2 joint training; also E3 (paired), E6 (masks), E7 (external)
+E1         proposed                 0 1 2     # pre-operative baseline; also E4 (transfer)
+E5         abl5_expert_masks_only   0 1 2     # RQ3: mask-robust training vs expert masks only (E6)
+E2         B3_resnet18              0 1 2
+E2         abl1_no_region_tokens    0
+E2         abl2_no_absent_token     0
+E2         abl5_expert_masks_only   0
+E2         abl7_no_age              0         # image only

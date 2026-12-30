@@ -1,0 +1,79 @@
+# Final stage (stage 6), DEVELOPMENT PART ONLY (protocol v6; PREREGISTRATION.md "Final stage (stage 6)", written
+# 2026-12-02 before any stage-6 run). Hashed into the code SHA-256 of the lock: any change after the freeze stops the run.
+# Never read here: ALPTDG held-out, PDGM, UCSD-PTGBM (inputs/ holds development tables only; every loader refuses others).
+
+cohort: UCSF-ALPTDG
+split_sha256: 70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2   # frozen split v2
+n_folds: 5
+
+# ------------------------------------------------------------------------------------------- deep models
+# Base: configs/model.yaml of the project; every variant overrides only the keys it lists (as Gates 1-2).
+common:
+  model: {encoder: random}
+  masks: {train: expert, eval: expert}
+variants:
+  armA:            # Gate 1 proposed model (trained in Gates 1-2, NOT retrained here; listed for RQ3 / XAI inference)
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  robust:          # segmentation-robust variant (protocol v6 6.3 / 7; Method 4.5): arm A trained with mask sampling
+    masks: {train: sample, eval: expert}   # each training draw: expert mask with p 0.5, else one of the five fold-model
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}   # masks with a random 1-2 voxel dilation or erosion
+                                           # (configs/preprocessing.yaml mask_sampling); best epoch and outer fold on
+                                           # expert masks
+infonce_tau: 0.1
+inner_validation:          # identical to Gates 1-2 (same inner patients per outer fold)
+  fraction: 0.20
+  seed_base: 1000
+seeds: [0, 1, 2]
+phase2:
+  - {variant: robust, seeds: [0, 1, 2]}
+drop_order: []
+
+# ------------------------------------------------------------------------------------------- fold-model masks
+masks:
+  # robust training needs the five fold-model masks (M2:0..4) of EVERY development examination (training input only;
+  # a fold model may have seen the examination: allowed for training, never for evaluation). One job per fold model.
+  sources: ["M2:0", "M2:1", "M2:2", "M2:3", "M2:4"]
+  min_lesion_voxels: 100
+  expected_examinations: 380
+
+# ------------------------------------------------------------------------------------------- RQ3 and XAI (main run)
+rq3:
+  expected_patients: 94    # segmentation-eligible development patients (Stage 4 automatic masks, eligible fold only)
+  models: [armA, robust]   # 15 fold models each (5 folds x 3 seeds); the patient's outer-fold models only
+  small_et_voxels: [11, 200]    # missed small ET: expert ET component of 11-200 voxels (26-connectivity) that no
+  min_auto_et_voxels: 11        # automatic ET component of >= 11 voxels overlaps (E6); false ET: automatic ET
+                                # component of > 10 voxels with no overlap with the expert ET, every examination
+                                # (component level, Paper 1; correction of 2026-12-02)
+  expert_check_tolerance: 0.02  # the "expert" condition must reproduce the stored out-of-fold probability
+xai:
+  model: armA              # region ablation: each region token replaced by the learned absent-region token
+  visits: [1]
+
+statistics:
+  bootstrap: 2000
+  seed: 2026
+
+# ------------------------------------------------------------------------------------------- resources
+limits:                    # no time or cost limit (instruction 2026-12-01, kept)
+  max_hours: null
+  max_cost_usd: null
+  stop_margin_min: 25
+  stuck_minutes: 60
+gpu:
+  total_gb: 40
+  safety_fraction: 0.85
+  max_parallel_jobs: 1     # one training job per instance (as the Gate 1-2 helpers)
+  oom_retries: 3
+cpu:
+  reserve_cores: 2
+retries: 1
+sync_minutes: 15
+# Every instance (main and helpers) claims each mask job and each robust run through a folder in the shared claims
+# directory on amel-filesystem (mkdir: only one instance can create it); a finished job is copied to amel-filesystem
+# BEFORE its claim is marked DONE. The main run additionally runs RQ3 and XAI once every robust run is done anywhere.
+workers:
+  order: [masks, robust]
+  primary_groups: []
+  parallel_jobs: 1
+  claim_stale_minutes: 30
+  primary_dead_minutes: 60

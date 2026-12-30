@@ -1,0 +1,36 @@
+# All locations used by the pipeline. The code runs on Lambda (lambda/README.md): the project folder, the data and
+# work/ all live on the persistent filesystem amel-filesystem (the instance disk is wiped at termination).
+# Relative paths are relative to the project folder. ${name} is replaced by another top-level entry of this file.
+
+data_root: /home/ubuntu/amel-filesystem/paper2/data   # one sub-folder per cohort (DATA.md); DGX was /home/amel/data/paper2
+
+cohort_roots:
+  UCSF-PDGM: ${data_root}/UCSF-PDGM
+  UCSF-ALPTDG: ${data_root}/UCSF-ALPTDG
+  UCSD-PTGBM: ${data_root}/UCSD-PTGBM       # optional external test (E7)
+  LUMIERE: ${data_root}/LUMIERE             # not used (1 IDH-mutant patient), kept for completeness
+
+# Segmentation step (Method 2): the five nnU-Net 3d_fullres fold models trained on the BraTS 2024 post-treatment
+# training data (standard trainer, 1000 epochs). Folder layout expected by src/radiogenomics/nnunet_masks.py:
+#   plans.json, dataset.json, fold_0/<checkpoint>, ..., fold_4/<checkpoint>
+nnunet:
+  model_folder: models/nnunet_v1
+  checkpoint: checkpoint_final.pth
+  folds: [0, 1, 2, 3, 4]
+  configuration: 3d_fullres
+  mirroring_tta: false                      # no mirroring TTA (nnU-Net default true): about 8x faster; RQ3 is about
+                                            # the variation between masks, not the best possible mask
+  device: cuda
+
+work:
+  manifest: work/manifest.csv               # one row per scan (all cohorts)
+  links: work/patient_links.csv             # PDGM <-> ALPTDG patient mapping
+  patients: work/patients.csv               # one row per patient, unified patient_id
+  splits: work/splits.json                  # held-out set + 5 folds (frozen once written)
+  nnunet_inputs: work/nnunet_inputs         # 5-channel inputs for nnU-Net (links + subtraction channel)
+  masks: work/masks                         # M1 (ensemble) and M2 (single-fold) masks per scan
+  cache: work/cache                         # preprocessed crops (.npz) used by all models
+  features: work/features                   # volumetric descriptors (B1) and PyRadiomics (B2) tables
+  runs: work/runs                           # trained models and logs
+  predictions: work/predictions             # probability tables (one CSV per model, setting, fold, mask)
+  tables: work/tables                       # results tables for the paper

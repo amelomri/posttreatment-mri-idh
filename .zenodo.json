@@ -1,0 +1,13 @@
+{
+  "title": "Beyond Age and AUROC: Evaluating IDH Prediction from Post-Treatment Glioma MRI under Domain Shift and Segmentation Errors (code, configuration and frozen protocol)",
+  "upload_type": "software",
+  "description": "Source code, configuration files, execution instructions, and copies of the frozen protocol and amendments (patient identifiers replaced by codes; the SHA-256 of the original frozen files is listed) of a pre-specified study comparing a region-token CNN-Transformer with age, age-only, volumetric and nested radiomics models for IDH prediction from post-treatment glioma MRI, with a held-out and an external evaluation and an analysis of prediction stability under automatic segmentation. No imaging data, labels, per-patient files, patient-level split or model weights are included.",
+  "creators": [
+    {"name": "Omri, Amel", "affiliation": "RISC Laboratory, ENIT, University of Tunis El Manar"},
+    {"name": "ElBedoui, Khaoula", "affiliation": "LIMTIC Laboratory, ISI, University of Tunis El Manar; ENICarthage, University of Carthage"},
+    {"name": "Cirrincione, Giansalvo", "affiliation": "LTI Laboratory, University of Picardie Jules Verne"},
+    {"name": "Belghith, Safya", "affiliation": "RISC Laboratory, ENIT, University of Tunis El Manar"}
+  ],
+  "license": "MIT",
+  "keywords": ["Glioma", "IDH mutation", "Post-treatment MRI", "Radiogenomics", "Age baseline", "Segmentation robustness", "External validation", "Ablation"]
+}

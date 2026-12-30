@@ -1,0 +1,114 @@
+# Stage 4 + Gate 1 + Gate 2 (protocol v6), one A100, detached from the Mac. Written before any deep-model result.
+# Hashed into the code SHA-256 of the lock (g12.common.code_files): any change after the freeze stops the run.
+
+cohort: UCSF-ALPTDG
+split_sha256: 70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2   # frozen split v2
+n_folds: 5
+
+# ------------------------------------------------------------------------------------------- deep models
+# Base: configs/model.yaml of the project (architecture, optimiser, schedule, augmentation, batch size, epochs).
+# Every variant below overrides only the keys it lists. All variants: random initialisation (protocol v6, 6.1),
+# expert masks for training and evaluation, age input (except imaging_only), both post-treatment examinations of
+# each training patient in training (same-patient pairs in a batch), evaluation on the first examination.
+common:
+  model: {encoder: random}
+  masks: {train: expert, eval: expert}
+variants:
+  armA:            # Gate 1 proposed model = Gate 2 arm A: supervised cross-entropy only
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  armB:            # A + agreement between the predictions for the two examinations of a patient (symmetric KL)
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.1}
+  armC:            # B + supervised contrastive loss on the IDH label (same genotype = positives)
+    loss: {lambda_supcon: 0.5, lambda_agree: 0.1}
+  armD:            # patient-level InfoNCE of version 1 (positives = the other examination of the same patient)
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0, lambda_infonce: 0.5}
+  imaging_only:    # arm A without the age input ("imaging only"; "imaging + age" = arm A itself, reused)
+    model: {age_input: false}
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  resnet18:        # 3D ResNet-18 from scratch (MONAI), 5 channels + whole-lesion mask, age input
+    model: {arch: resnet18, lesion_channel: true}
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  multitask:       # multi-task segmentation + genotype network (nnU-Net U-Net + bottleneck Transformer), random init
+    model: {arch: multitask, seg_weight: 1.0, bottleneck_layers: 2}
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+
+infonce_tau: 0.1
+
+# Best epoch: highest IDH AUROC on an inner validation set = 20% of the outer fold's training patients (stratified by
+# IDH, the same patients for every variant and seed of that outer fold); the model is trained on the other 80%. The
+# outer fold is predicted once, by the best-epoch checkpoint, after training. No outer-fold label is read before then.
+inner_validation:
+  fraction: 0.20
+  seed_base: 1000            # rng seed = seed_base + outer fold
+seeds: [0, 1, 2]
+
+# Phase 2 queue, in priority order (lowest priority last; dropped first if the limits would be exceeded)
+phase2:
+  - {variant: armA, seeds: [0, 1, 2]}
+  - {variant: armB, seeds: [0, 1, 2]}
+  - {variant: armC, seeds: [0, 1, 2]}
+  - {variant: resnet18, seeds: [0, 1, 2]}
+  - {variant: imaging_only, seeds: [0, 1, 2]}
+  - {variant: armD, seeds: [0]}
+  - {variant: multitask, seeds: [0, 1, 2]}
+drop_order: []                   # amendment 2026-11-30: no job is ever dropped (multi-task and arm D keep all seeds)
+
+# ------------------------------------------------------------------------------------------- Stage 4 (phase 1 b)
+stage4:
+  variant: armA
+  folds: [0, 1]
+  seed: 0
+  label_permutation_seed: 4242     # patient-level permutation of the development labels (shuffled-label check)
+  max_auc: 0.65                    # FATAL if the pooled out-of-fold AUROC of the 2 folds is above this
+
+# ------------------------------------------------------------------------------------------- masks (phase 1 a)
+masks:
+  # Each segmentation-eligible development patient (patients_appendix_b.csv, seg_eligible) gets automatic masks for
+  # both examinations from ONE fold model that never saw any of their examinations: the first such fold; the
+  # five-fold ensemble (M1) if no fold saw the patient (no BraTS 2024 match). No mirroring TTA.
+  expected_patients: 94
+  min_lesion_voxels: 100           # QC: a mask with fewer lesion voxels is flagged (not fatal)
+
+# ------------------------------------------------------------------------------------------- decisions
+statistics:
+  bootstrap: 2000                  # patient-level, stratified by IDH (as Gate 0)
+  seed: 2026
+gate1:
+  proposed: armA
+  comparator: radiomics+age__nested        # Gate 0 out-of-fold predictions, reused (AUROC 0.876)
+  margin: 0.05                     # PROVISIONAL RESOURCE-ALLOCATION MARGIN, not clinical non-inferiority
+  additional_radiomics: [volumetric+age__logreg, stable_radiomics+age__nested, age_only]
+  additional_deep: [resnet18, imaging_only, multitask]
+gate2:
+  reference: armA
+  arms: [armB, armC]
+  descriptive: [armD]
+  auc_margin: 0.03                 # PROVISIONAL RESOURCE-ALLOCATION MARGIN
+
+# ------------------------------------------------------------------------------------------- resources
+limits:                            # operational change 2026-12-01: no time or cost limit (null); the run ends when done
+  max_hours: null                  # instance time since launch (null = no limit)
+  max_cost_usd: null               # (null = no limit)
+  stop_margin_min: 25              # begin saving and stopping this long before a limit
+  stuck_minutes: 60                # no job progress AND the GPU idle for this long: save, FAILURE.md, terminate
+gpu:
+  total_gb: 40
+  safety_fraction: 0.85            # never plan more than this fraction of the GPU memory
+  max_parallel_jobs: 4
+  oom_retries: 3                   # an out-of-memory job is re-queued with a larger memory estimate (x1.5)
+cpu:
+  reserve_cores: 2
+retries: 1                         # a failed job (not out-of-memory) is retried once, then marked failed
+sync_minutes: 15
+# Helper instances (operational change 2026-12-01; g12/worker.py): extra gpu_1x_a100_sxm4 instances next to the main
+# run, each in its own run folder. Every phase-2 job is claimed through a folder in a shared claims directory on
+# amel-filesystem (only one instance can create it), so no job runs twice among the helpers; jobs done or running in
+# the main run's synced queue are skipped. The main run cannot see the helpers: it runs arms A and B forward, the
+# helpers take them last and from the end, and the main run is stopped (STOP file in its amel-filesystem folder) as
+# soon as every run of arms A and B is finished.
+workers:
+  order: [armC, multitask, armD, resnet18, imaging_only, armB, armA]   # claim order of the helpers
+  primary_groups: [armA, armB]     # the main run's groups (it runs them forward): helpers take them last, from the end
+  parallel_jobs: 1                 # training jobs per helper instance
+  claim_stale_minutes: 30          # a claim whose owner shows no sign of life for this long may be taken over
+  primary_dead_minutes: 60         # the main run counts as gone if its amel-filesystem copy is this old (no RUN_DONE)

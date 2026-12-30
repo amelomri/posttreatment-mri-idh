@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below, together with the paper."
+type: software
+title: "Beyond Age and AUROC: Evaluating IDH Prediction from Post-Treatment Glioma MRI under Domain Shift and Segmentation Errors"
+abstract: "Source code, configuration files, execution instructions, and copies of the frozen protocol and amendments of the study (patient identifiers replaced by codes; the SHA-256 of the original frozen files is listed)."
+authors:
+  - family-names: Omri
+    given-names: Amel
+    affiliation: "RISC Laboratory, ENIT, University of Tunis El Manar"
+    email: amel.omri@enit.utm.tn
+  - family-names: ElBedoui
+    given-names: Khaoula
+    affiliation: "LIMTIC Laboratory, ISI, University of Tunis El Manar; ENICarthage, University of Carthage"
+  - family-names: Cirrincione
+    given-names: Giansalvo
+    affiliation: "LTI Laboratory, University of Picardie Jules Verne"
+  - family-names: Belghith
+    given-names: Safya
+    affiliation: "RISC Laboratory, ENIT, University of Tunis El Manar"
+license: MIT
+repository-code: ""
+keywords:
+  - Glioma
+  - IDH mutation
+  - Post-treatment MRI
+  - Radiogenomics
+  - Age baseline
+  - Segmentation robustness
+  - External validation
+  - Ablation

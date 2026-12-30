@@ -1,0 +1,100 @@
+# ABLATIONS A1, A2, A3 of arm A (RT-Transformer + age), development data only (AMENDMENT_ablation_20261228.md,
+# approved by Pr. Giansalvo Cirrincione on 28 December 2026, email of 28 December 2026). Kit copied from lambda_amend
+# (Gates 1-2 training code + the deterministic re-inference of amendment B). Hashed into the code SHA-256 of the lock:
+# any change after the freeze stops the run. Never read here: ALPTDG held-out, PDGM, UCSD-PTGBM (inputs/ holds
+# development tables only; every loader refuses other patients).
+
+cohort: UCSF-ALPTDG
+split_sha256: 70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2   # frozen split v2
+n_folds: 5
+
+# ------------------------------------------------------------------------------------------- deep models
+# Base: configs/model.yaml of the project copy; every variant overrides only the keys it lists (as Gates 1-2).
+# Each ablation = arm A (Gates 1-2: random initialisation, expert masks, cross-entropy only, age input) + ONE change.
+common:
+  model: {encoder: random}
+  masks: {train: expert, eval: expert}
+variants:
+  armA:                          # Gates 1-2 arm A (NOT retrained here; GPU memory calibration only)
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  abl1_no_region_tokens:         # A1: global average pooling of the CNN features, then the age MLP and the head
+    model: {region_tokens: false}
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  abl2_no_absent_token:          # A2: an absent region gives a zero vector instead of the learned absent token
+    model: {absent_token: false}
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+  abl3_tokens_no_transformer:    # A3: arm A's region tokens, then their mean instead of the Transformer (new code)
+    model: {token_mixer: mean}
+    loss: {lambda_supcon: 0.0, lambda_agree: 0.0}
+ablations: [abl1_no_region_tokens, abl2_no_absent_token, abl3_tokens_no_transformer]
+short_names: {A1: abl1_no_region_tokens, A2: abl2_no_absent_token, A3: abl3_tokens_no_transformer}
+infonce_tau: 0.1
+inner_validation:          # identical to Gates 1-2 (same inner patients per outer fold)
+  fraction: 0.20
+  seed_base: 1000
+seeds: [0, 1, 2]
+phase2:                    # 15 fits per ablation (5 outer folds x seeds 0-2); used for the job lists and disk estimate
+  - {variant: abl1_no_region_tokens, seeds: [0, 1, 2]}
+  - {variant: abl2_no_absent_token, seeds: [0, 1, 2]}
+  - {variant: abl3_tokens_no_transformer, seeds: [0, 1, 2]}
+drop_order: []
+
+# ------------------------------------------------------------------------------------------- masks (phase 0 checks)
+masks:
+  min_lesion_voxels: 100
+  expected_examinations: 380
+
+# ------------------------------------------------------------------------------------------- stability (phase 2)
+# Deterministic re-inference exactly as amendment B (g12/detinf.py), once per ablation and per mask source:
+#   eligible     expert masks of every development examination + out-of-fold Stage 4 automatic masks (and single
+#                corrections) of the 94 eligible patients (as pass c, amend_20261204_1440)
+#   independent  expert masks + independent nnU-Net masks (and single corrections) of every development examination
+#                (as pass d, amendindep_20261205_1503)
+rq3:
+  expected_patients: 94
+  small_et_voxels: [11, 200]
+  min_auto_et_voxels: 11
+  expert_check_tolerance: 0.02
+xai:
+  visits: [1]
+detinf:
+  scopes: [eligible, independent]
+  ablation_models: []                   # no region ablation for the ablations
+  floor_rows_per_model: 12
+  floor_seed: 2026
+  floor_tolerance: 0.01
+expected_stage4_masks: 188              # auto.nii.gz of the 94 eligible patients (both examinations)
+expected_indep_masks: 380               # indep.nii.gz of every development examination
+
+statistics:
+  bootstrap: 2000
+  seed: 2026
+
+# ------------------------------------------------------------------------------------------- resources
+limits:                    # no time or cost limit; the instance is NEVER terminated by the run (Amel terminates it
+  max_hours: null          # after the copy-back to the Mac and the SHA-256 check)
+  max_cost_usd: null
+  stop_margin_min: 25
+  stuck_minutes: 60        # no progress and the GPU idle for 60 min: FAILURE.md, final copy, the instance waits
+gpu:
+  total_gb: 40
+  safety_fraction: 0.85
+  max_parallel_jobs: 1     # ONE fit per GPU (arm A needs 22.9 of 40 GB)
+  oom_retries: 3
+cpu:
+  reserve_cores: 2
+retries: 1
+sync_minutes: 15
+workers:                   # claims shared by every instance of the campaign (no fit or pass runs twice)
+  order: []
+  primary_groups: []
+  parallel_jobs: 1
+  claim_stale_minutes: 30
+  primary_dead_minutes: 60
+
+# ------------------------------------------------------------------------------------------- rehearsal (on Lambda)
+rehearsal:                 # first on every instance: 1 fit (fold 0, seed 0, 2 epochs) of its first variant on the real
+  epochs: 2                # development data + both deterministic passes on a few patients of fold 0
+  detinf_patients: 3       # eligible patients of fold 0 (both examinations; expert + automatic + corrections)
+  max_peak_gb: 34.0        # 0.85 x 40 GB
+  max_projected_fit_minutes: 75     # projected 150-epoch fit (arm A: 39.5 min logged)

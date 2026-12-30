@@ -1,0 +1,57 @@
+# Radiomics settings for Gate 0 (protocol v5 Step 4; unchanged in protocol v6 except minimumROISize, 2026-11-29). Fixed before any extraction; copied into PREREGISTRATION.md
+# ("Radiomics settings for Gate 0"). Changing anything here changes the configuration hash stored in every feature
+# table (column config_hash).
+
+preprocessing:
+  orientation: LPS                 # every image and mask is re-oriented to LPS (SimpleITK DICOMOrient) before use
+  resample_mm: [1.0, 1.0, 1.0]     # 1 mm isotropic: images B-spline, masks nearest neighbour (no-op if already 1 mm)
+  reference_sequence: t1c          # the other sequences and the masks are put on the T1c grid if their grid differs
+  # Intensity normalisation = the PyRadiomics formula (x - mean) / sd * normalizeScale, computed over the BRAIN voxels
+  # (brain mask) instead of the whole image array: the images are skull-stripped and their field of view differs
+  # between cohorts, so the whole-image version would depend on the amount of zero background.
+  # Alternative (switch): pyradiomics_whole_image = PyRadiomics' own normalize: true on the whole image.
+  normalisation: brain_zscore      # brain_zscore | pyradiomics_whole_image
+  normalize_scale: 100             # = PyRadiomics normalizeScale
+  subtraction: max(t1c - t1n, 0)   # computed on the brain-z-scored T1c and T1 (before scaling), then scaled by 100
+  sequences: [t1n, t1c, t2w, t2f, sub]
+  brain_mask:
+    UCSF-PDGM: brain_segmentation  # provider's brain mask
+    UCSF-ALPTDG: nonzero           # skull-stripped: union of the non-zero voxels of the 4 sequences, holes filled
+  label_maps:                      # source label -> unified label (1 NETC, 2 SNFH, 3 ET, 4 RC)
+    UCSF-ALPTDG: {1: 1, 2: 2, 3: 3, 4: 4}
+    UCSF-PDGM: {1: 1, 2: 2, 4: 3}  # BraTS 2021 convention (4 = enhancing); any other value stops that scan
+
+regions:                           # = configs/preprocessing.yaml of the project (regions.py)
+  names: [ET, NETC, SNFH, RC, ring, whole]
+  ring_mm: 5                       # shell of 5 mm around the whole lesion (all labels incl. RC), inside the brain
+  whole: all labels incl. RC       # RC exists only post-treatment (absent in PDGM)
+  absent_min_voxels: 11            # fewer voxels: features missing (NaN) + indicator column <region>__absent = 1
+  # a region that PyRadiomics itself rejects (e.g. all voxels in one slice: minimumROIDimensions) is treated the same
+  # way (absent, features missing) and listed in the extraction report
+
+# PyRadiomics parameter file (written as-is to outputs/configs/pyradiomics_params.yaml and passed to the extractor)
+pyradiomics:
+  setting:
+    binWidth: 5                    # fixed bin width on the normalised scale (x100): 0.05 SD
+    normalize: false               # done above (brain_zscore); set true only with normalisation: pyradiomics_whole_image
+    normalizeScale: 100
+    resampledPixelSpacing: null    # resampling done above
+    interpolator: sitkBSpline
+    label: 1
+    minimumROIDimensions: 2
+    minimumROISize: 10             # PyRadiomics rejects ROI size <= this value: 10 -> regions of >= 11 voxels pass,
+                                   # = absent_min_voxels (session-2 fix: 11 rejected regions of exactly 11 voxels)
+    correctMask: true
+    geometryTolerance: 0.0001
+    force2D: false
+    voxelArrayShift: 300           # PyRadiomics recommendation for images normalised with scale 100
+  imageType:
+    Original: {}                   # original images only: no wavelet, no LoG
+  featureClass:                    # shape once per region; the others per region and sequence
+    shape: []
+    firstorder: []
+    glcm: []
+    glrlm: []
+    glszm: []
+    gldm: []
+    ngtdm: []

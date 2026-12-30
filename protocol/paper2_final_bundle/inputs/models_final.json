@@ -1,0 +1,312 @@
+{
+ "armA": {
+  "f0_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f0_s0",
+   "sha256": "6dffa5a40bf9903f610d13fbb5b772ae91467177c262410056f556b9eb839753"
+  },
+  "f0_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f0_s1",
+   "sha256": "e7663b28c8f5a04f3409ba1dbda6416013cc9715f13bfd136f33bf35b8de9dcd"
+  },
+  "f0_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f0_s2",
+   "sha256": "80dc889d8c209eabd79016da320c4559ffbb3d908f7271153258939c20749019"
+  },
+  "f1_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f1_s0",
+   "sha256": "9e4e1bb95e3c7df53fadd0d1d3034ef5e86f98dc5ba1a30a525e195f4f41997c"
+  },
+  "f1_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f1_s1",
+   "sha256": "8f1233d8fc3102ad10e6eb2ebe839d6277ca561ec865c107f96f48500c162d95"
+  },
+  "f1_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f1_s2",
+   "sha256": "39be5ddcf190e556876d2972223e4e5590b41aeb7c47503496102100a5db3e2a"
+  },
+  "f2_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f2_s0",
+   "sha256": "6f73f2c25f6a29c8dba7006295f4bd78f54c1e2b357c0b04c4407c724143508e"
+  },
+  "f2_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f2_s1",
+   "sha256": "7dbdfca0b54eb6ec04a0527efd885730feb8d2e2052653b9c3a3a8804328dfaa"
+  },
+  "f2_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f2_s2",
+   "sha256": "8fa01953e6a32a37da9d717dd1ef1de86a9c39e2f400ae7776fb3a5ae0fd5fd3"
+  },
+  "f3_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f3_s0",
+   "sha256": "a6e5dc93f3086f377952326fbc513142946451ba6796a42c13f22d20c4a94249"
+  },
+  "f3_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f3_s1",
+   "sha256": "f9b9a0ff99f5c17d0e321e3486617b583d4f786c0418fd5eebefe4180710236f"
+  },
+  "f3_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f3_s2",
+   "sha256": "939ef0dadbdbbef59090aeed982ebd21939cd249b7e31bd4872e0a3c19948df8"
+  },
+  "f4_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f4_s0",
+   "sha256": "668e74f2b38dfec6550efd7f70372a28d0040af8643908295651cc69ed8cb801"
+  },
+  "f4_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f4_s1",
+   "sha256": "9c7af2c7a0b3103c60c2d93fc909df9cc9ab235576e6d7561d92ca437707b730"
+  },
+  "f4_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__armA__true__f4_s2",
+   "sha256": "fdf112ded0001a82c884a0bd4ae54b983d51b95c09b1f9aa967275e3e16c500c"
+  }
+ },
+ "armC": {
+  "f0_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__armC__true__f0_s0",
+   "sha256": "63eebfbcbe557ade20d299e2755999c89601567155e0ed13430fe39edd6e37c4"
+  },
+  "f0_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__armC__true__f0_s1",
+   "sha256": "8e0fed306f36b2be12caa63ea8a94809e3a3c80302b491fd48498a764d8c3592"
+  },
+  "f0_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__armC__true__f0_s2",
+   "sha256": "e8c66d6ef5d39d74a3e4375d51270f246074e5b97f52ac73797fe883376cd15d"
+  },
+  "f1_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__armC__true__f1_s0",
+   "sha256": "76ebc72190e5110659eca6cd5f623678492dc599176369043b1bd7ddfd2f7dc0"
+  },
+  "f1_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__armC__true__f1_s1",
+   "sha256": "0a10c5db07923428074cf5c81536e040ce6711033d24a422e05b81fa097d81cb"
+  },
+  "f1_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__armC__true__f1_s2",
+   "sha256": "21d29577c64a644ab42eee6397f2d57c2f81589b90b6cf7446fb61c7d3d71dad"
+  },
+  "f2_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__armC__true__f2_s0",
+   "sha256": "dce26e59482cf8b65d02e50b536fbf99c597b54bfb742f5b3920f2d4445a736e"
+  },
+  "f2_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__armC__true__f2_s1",
+   "sha256": "eb10f273f71c421da6876cc0598dce43423988a530d2a7427b40a686fca4d41b"
+  },
+  "f2_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__armC__true__f2_s2",
+   "sha256": "07af47c1ca0486af4b4716c8de8422e367dc1e8b047c714afea9e27453f07efe"
+  },
+  "f3_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__armC__true__f3_s0",
+   "sha256": "f9e35ea70d9778828bded4e72d9ac7b732daf73d5330874872c0b01f0f34cba9"
+  },
+  "f3_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__armC__true__f3_s1",
+   "sha256": "55075a1949a0c223c2323056863288b6af892c39c9217ddaad490c6b7a33a0f2"
+  },
+  "f3_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__armC__true__f3_s2",
+   "sha256": "a18d59318ae4b7b973d475ebedbaa83e0810e368050100ae44f7c114847553c1"
+  },
+  "f4_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__armC__true__f4_s0",
+   "sha256": "0e2d5e5cb3befd53efc9ca5e0b4545d5d6a9c7ff53291a1f97610fd7eb2e159e"
+  },
+  "f4_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__armC__true__f4_s1",
+   "sha256": "d20310a41d494eaf93bf8a1fc935bf0e7d7dec85eceeb0259f4df64ac0e9e23f"
+  },
+  "f4_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__armC__true__f4_s2",
+   "sha256": "20908d916b4cf021049032c2feccf5012b2159069112df7c19e98e72a15e66e6"
+  }
+ },
+ "robust": {
+  "f0_s0": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w1/jobs/train__robust__true__f0_s0",
+   "sha256": "78ace648f6116b1881ff9744da49a0c00adc233054425cf786526d3b53adeb29"
+  },
+  "f0_s1": {
+   "path": "amel-filesystem/paper2/stage6/runs/stage6_20261202_2025/jobs/train__robust__true__f0_s1",
+   "sha256": "e237aba676e040c6f44709e51816831735b3c589afb68e336f2a9ff247f25d70"
+  },
+  "f0_s2": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w2/jobs/train__robust__true__f0_s2",
+   "sha256": "c0f99bc9c71358ca73a61dd32061443777dbf9707c986e4a51033d33dfc26e7f"
+  },
+  "f1_s0": {
+   "path": "amel-filesystem/paper2/stage6/runs/stage6_20261202_2025/jobs/train__robust__true__f1_s0",
+   "sha256": "94120a736f6051d3efe584a45f38f7ac97b913e87055b87a37d5e36023a97b0c"
+  },
+  "f1_s1": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w1/jobs/train__robust__true__f1_s1",
+   "sha256": "2e56af6f97c055d16598d4b90f9ed48cd0d4f203af154794933964ace920ff79"
+  },
+  "f1_s2": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w2/jobs/train__robust__true__f1_s2",
+   "sha256": "519fffdbdc7858c2cffaee3a22eb957db15aa9a458749d6773f4837223522ae1"
+  },
+  "f2_s0": {
+   "path": "amel-filesystem/paper2/stage6/runs/stage6_20261202_2025/jobs/train__robust__true__f2_s0",
+   "sha256": "a7cbb79420dbcbf9a693960d1aecc08fbc0aa442c8830da22e5a9a71e8674638"
+  },
+  "f2_s1": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w1/jobs/train__robust__true__f2_s1",
+   "sha256": "9a42f8f116b86286dbec92e9e7de39bbde2b83cbdc6b4ac1fa24885c5108bcee"
+  },
+  "f2_s2": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w2/jobs/train__robust__true__f2_s2",
+   "sha256": "193bd37b492bacdfa7c20570d75195f8dd0e3858ccf23722b17432d3cb06437a"
+  },
+  "f3_s0": {
+   "path": "amel-filesystem/paper2/stage6/runs/stage6_20261202_2025/jobs/train__robust__true__f3_s0",
+   "sha256": "1efb5b4480b5eac2d45d6794531e6dc187b2fbcf64fb783963480d96899c3aa9"
+  },
+  "f3_s1": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w1/jobs/train__robust__true__f3_s1",
+   "sha256": "a809feb4a83b5d904ceda331295fa50f152a53599d5e214cb4dba05997db8be5"
+  },
+  "f3_s2": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w2/jobs/train__robust__true__f3_s2",
+   "sha256": "a4ef3c12fa1bdb023b7545a6e117a5b4df0ce3cabfc10e6f1d1b3b8e40c82e79"
+  },
+  "f4_s0": {
+   "path": "amel-filesystem/paper2/stage6/runs/stage6_20261202_2025/jobs/train__robust__true__f4_s0",
+   "sha256": "aca5ea54342a4406952716409f2b430f87ba97b020475e4d6d7de66e8c91f114"
+  },
+  "f4_s1": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w1/jobs/train__robust__true__f4_s1",
+   "sha256": "cf3dc7442d3dc3cf3973176400d70220ee0ad2cd7087df7b07c05a49e25de857"
+  },
+  "f4_s2": {
+   "path": "amel-filesystem/paper2/stage6w/runs/stage6_20261202_2025_w2/jobs/train__robust__true__f4_s2",
+   "sha256": "da1cedf94d9a57ae7e378f5539800db9df81aa27234614843d01de6fb3012a60"
+  }
+ },
+ "imaging_only": {
+  "f0_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f0_s0",
+   "sha256": "e8880fd578b022dfa3d4a70bf27369783f339e2b65d54352ca22b206dfdb5c7f"
+  },
+  "f0_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f0_s1",
+   "sha256": "4e627926ccb1086e6e92a7bf5d50f85f6f511ab357c01128c2b5489e86d39dba"
+  },
+  "f0_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f0_s2",
+   "sha256": "e19051b90145920ab107c303e66f9c5bd500a866cc6a2e828db3bb1935d274bd"
+  },
+  "f1_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f1_s0",
+   "sha256": "4bc465e93319b384be53559f7a92909fe4883821bd8a32cbecdd65836edb850f"
+  },
+  "f1_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f1_s1",
+   "sha256": "f270d4b5cde446713dbf26861f9b10ed5b2a2c9f7b2d7d8126847430adfb4de4"
+  },
+  "f1_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f1_s2",
+   "sha256": "ae0e3a455746b295e0a28fb6c006c2e645dbcb40112c73ff93ee2cd39c3fd560"
+  },
+  "f2_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f2_s0",
+   "sha256": "86b1cbbad53735ee8c2728906adfcbe5c0aab8b39854b57c355ab3d3a1212f3a"
+  },
+  "f2_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f2_s1",
+   "sha256": "1c0df76fd031ba2b7611201c02dfba3f1f8f3c63e56206a218e3ad37c897a99d"
+  },
+  "f2_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f2_s2",
+   "sha256": "13b46f33f2a74ef3fb6792ecc672e372d60ef0dc7cf5048637f6e0991d908729"
+  },
+  "f3_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f3_s0",
+   "sha256": "de3d86a4f8e09b23e6cc423f10bc653d6fdff84870a7c37b95cd01e930a83a20"
+  },
+  "f3_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f3_s1",
+   "sha256": "b2b58d0ac10ee336eae57debaf997c9c2d250309006e85b71e05891a6769104d"
+  },
+  "f3_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f3_s2",
+   "sha256": "ad71be118214004228688dc4ef83904bc1005770b06d0a3dac0f55e8ff62b4bc"
+  },
+  "f4_s0": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f4_s0",
+   "sha256": "fb3021c1ae01736cb172f712bcba740c64533a6d42280c835f3fd9e0304ac072"
+  },
+  "f4_s1": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f4_s1",
+   "sha256": "cc5e515bf0d3b0b42abf04920f7cc403665d92f2a0c39e2f2f5b81cf2f43eb09"
+  },
+  "f4_s2": {
+   "path": "amel-filesystem/paper2/gate12/runs/gate12_20261130_1451/jobs/train__imaging_only__true__f4_s2",
+   "sha256": "4bda1d5eb9b31017f8a8132b32b4b482878e8d854b51c36346406d791210af70"
+  }
+ },
+ "multitask": {
+  "f0_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__multitask__true__f0_s0",
+   "sha256": "a998efe52ae4bc4153c3a19f02f7e906f424ab3b11db8ea1411cd872120eed5f"
+  },
+  "f1_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__multitask__true__f1_s0",
+   "sha256": "802758ba1d88dda6ab37d84f4992a5c74ca54c50d225c4db150fcf8f66a1dfaf"
+  },
+  "f2_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__multitask__true__f2_s0",
+   "sha256": "3d92dd760282fda286a351bd56b425df7af9c1216f658d83b44692430591f259"
+  },
+  "f3_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__multitask__true__f3_s0",
+   "sha256": "dbcc03e35312f0ef921f3a7b40be210b004d7ade91be1bee6b09fac2912d5f15"
+  },
+  "f4_s0": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w1/jobs/train__multitask__true__f4_s0",
+   "sha256": "5dda00143076aae3137a79f5895d65bec94353a4a0f90853957501d9f1d6e5b3"
+  },
+  "f0_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__multitask__true__f0_s2",
+   "sha256": "7672e6b57a49690d3cb874c48f0704f5f03ee59aa200a03509290708b18b858b"
+  },
+  "f1_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__multitask__true__f1_s2",
+   "sha256": "4b3f8fdf6e1b3890d8ace1a130f2802e34fb51ef8038cde4ae3216dea263aef8"
+  },
+  "f2_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__multitask__true__f2_s2",
+   "sha256": "6813e088fcd7a935a5786a740a821b9b74c07d352d55ac8624c3b73700527165"
+  },
+  "f3_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__multitask__true__f3_s2",
+   "sha256": "364fc19f03c189acdacc01715a7889274c04518a76ed9e428ebd13fb28df2420"
+  },
+  "f4_s2": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w2/jobs/train__multitask__true__f4_s2",
+   "sha256": "8c98324db6aae6ddc5f6485755bd46f269c671cdbf011fecd23341697d09d62e"
+  },
+  "f0_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__multitask__true__f0_s1",
+   "sha256": "9c4869ba4f188f05735c0838470ff25e598f4888d5f616b67d69f3a8a4d3433a"
+  },
+  "f1_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__multitask__true__f1_s1",
+   "sha256": "219730915467ccbcaeeaa3479b7dfe0cac9403ab9e34c381419700f9e6ca6f7f"
+  },
+  "f2_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__multitask__true__f2_s1",
+   "sha256": "14741204149c403866948c3bc31419eb9cc6e58d55d3d752373eb27fc78189c3"
+  },
+  "f3_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__multitask__true__f3_s1",
+   "sha256": "5f8bc9fb015ea4641ef828fc12fb9571af9d5bc5d9eee85a51a6ac3d02d44f4f"
+  },
+  "f4_s1": {
+   "path": "amel-filesystem/paper2/gate12w/runs/gate12_20261130_1451_w3/jobs/train__multitask__true__f4_s1",
+   "sha256": "952cb83444296aa175d549baa86dadbbe54a440abdd70e17b5be6718bd682b86"
+  }
+ }
+}

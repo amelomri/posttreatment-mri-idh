@@ -1,0 +1,23 @@
+setting:
+  binWidth: 5
+  normalize: false
+  normalizeScale: 100
+  resampledPixelSpacing: null
+  interpolator: sitkBSpline
+  label: 1
+  minimumROIDimensions: 2
+  minimumROISize: 10
+  correctMask: true
+  geometryTolerance: 0.0001
+  force2D: false
+  voxelArrayShift: 300
+imageType:
+  Original: {}
+featureClass:
+  shape: []
+  firstorder: []
+  glcm: []
+  glrlm: []
+  glszm: []
+  gldm: []
+  ngtdm: []

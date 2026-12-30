@@ -1,0 +1,25 @@
+{
+ "note": "L2S: frozen 7 December amendment inputs (Mac bundle) and the 4 December versions they replace",
+ "written_from": "/Users/amel/paper2_amend_bundle",
+ "replace": {
+  "amend_lock.json": "507f14b80bde9dae498fde6262daa290d9933d2545ecbac60aacc08d99cf5cba",
+  "PREREGISTRATION_amend_frozen.md": "e500099436cb6f10445a6e08c2c884e01253f8a8c7b00faae86f748cf23882b6",
+  "SHA256SUMS_inputs": "fcdaa5f6d233591b8bcceb635b1c14b76116d78806dc3494a7d5f38d25b50344"
+ },
+ "old": {
+  "amend_lock.json": "47a7c8550e10f53dded5e721fd5718664865a6fce71fc9bea05a2d9d2a4c0c60",
+  "PREREGISTRATION_amend_frozen.md": "46c80c3e424de096b620a8e5b98295d01b488fee7888e31d215b3ba5dee7b644"
+ },
+ "old_sums_reconstructed": "ee10f22924ab0775d5b3011876e9a01175db1cd983c47802a1d528741be65566",
+ "keep": {
+  "SHA256SUMS_dev_data": "2e4a986237eb8094f1de6fe0c5fe8d3a84ebaf96058168aeb6f729db2d7e6fb7",
+  "ages_dev.csv": "5e90a6d4cb5f35a5e0e349c22098e0283d1f55bc8dd46d7210edb81373973943",
+  "dev_scans.csv": "180b59e970542ff9c4751bf2cccf8c4d7246294c110373d13210ae1e0f2bc70c",
+  "eligibility_dev.csv": "bfa4f5a559f0f8f1c16987f64a5ebc2f7cfcc4d9f3915e09c46eb1d1d82d6613",
+  "gate0_oof_alptdg.csv": "c15fb63f90ef3fb7ce690542efc5ffe12fe697c2b07ef618c97cdcba5b418db4",
+  "labels_dev.csv": "6d7fd83858074a051fae200eb01e4c8b2fbbb3a4dd2e7006ced9799fefa372cb",
+  "nnunet_sha256.txt": "c4707df294c0244c843102ccb2eba2d17f2f7a883a930a57d6c9a50f815920e5",
+  "splits_v2.json": "70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2"
+ },
+ "amend_code": "085f284564f1cce6bd15612c85d42e488bd6d1cf3d53d8c1d398d07c14ae8488"
+}

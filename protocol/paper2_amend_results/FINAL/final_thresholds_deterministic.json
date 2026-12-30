@@ -1,0 +1,56 @@
+{
+ "written": "2026-12-05 17:27:52",
+ "predictions": "/Users/amel/paper2_amend_results/amend_20261204_1440/run/jobs/post__detinf/detinf_predictions.csv",
+ "predictions_sha256": "600514f52cec877edc94d12d5c88841457290f17da8457f0f3343e5202dcb0a3",
+ "shuffled_labels_code_test": null,
+ "thresholds": {
+  "armA": {
+   "threshold": 0.39559201151132584,
+   "n": 189,
+   "n_seeds": 3,
+   "previous_stage6": 0.3950314883333333,
+   "change": 0.0005605231779925446,
+   "source": "deterministic re-inference (amendment B): pooled out-of-fold, expert masks, visit 1, mean over seeds (n=189)"
+  },
+  "armC": {
+   "threshold": 0.5249307403961817,
+   "n": 189,
+   "n_seeds": 3,
+   "previous_stage6": 0.5243988603333333,
+   "change": 0.0005318800628484333,
+   "source": "deterministic re-inference (amendment B): pooled out-of-fold, expert masks, visit 1, mean over seeds (n=189)"
+  },
+  "robust": {
+   "threshold": 0.6219291587670644,
+   "n": 189,
+   "n_seeds": 3,
+   "previous_stage6": 0.6203558273333334,
+   "change": 0.0015733314337310622,
+   "source": "deterministic re-inference (amendment B): pooled out-of-fold, expert masks, visit 1, mean over seeds (n=189)"
+  },
+  "imaging_only": {
+   "threshold": 0.3059533437093099,
+   "n": 189,
+   "n_seeds": 3,
+   "previous_stage6": null,
+   "change": null,
+   "source": "deterministic re-inference (amendment B): pooled out-of-fold, expert masks, visit 1, mean over seeds (n=189)"
+  },
+  "radiomics+age__nested": {
+   "threshold": 0.4886474609375,
+   "source": "Gate 0 pooled out-of-fold (n=189)",
+   "note": "unchanged (does not depend on the deep inference)"
+  },
+  "volumetric+age__logreg": {
+   "threshold": 0.5040985757093337,
+   "source": "Gate 0 pooled out-of-fold (n=189)",
+   "note": "unchanged (does not depend on the deep inference)"
+  },
+  "age_only": {
+   "threshold": 0.5121933654192455,
+   "source": "Gate 0 pooled out-of-fold (n=189)",
+   "note": "unchanged (does not depend on the deep inference)"
+  }
+ },
+ "problems": []
+}

@@ -1,0 +1,28 @@
+cohort,variable,level,patients,idh_mutant,idh_wildtype,idh_missing,status,armA_auroc,armA_ci_low,armA_ci_high,radiomics+age__nested_auroc,radiomics+age__nested_ci_low,radiomics+age__nested_ci_high,volumetric+age__logreg_auroc,volumetric+age__logreg_ci_low,volumetric+age__logreg_ci_high,age_only_auroc,age_only_ci_low,age_only_ci_high,note
+Development,Radiotherapy before the scan,yes,151,65,86,0,estimated,0.8924865831842576,0.8372003577817532,0.9407871198568873,0.862432915921288,0.7989132379248659,0.9153890876565296,0.9026833631484795,0.8477549194991055,0.947227191413238,0.7742397137745974,0.6943627012522361,0.8502750447227192,
+Development,Radiotherapy before the scan,no,9,9,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Development,Radiotherapy before the scan,missing,29,28,1,0,not estimated (too few patients),,,,,,,,,,,,,
+Development,Chemotherapy before the scan,yes,166,80,86,0,estimated,0.9021802325581395,0.852906976744186,0.9436155523255814,0.8738372093023256,0.8181649709302325,0.9229760174418605,0.9097383720930232,0.8623546511627908,0.9505850290697675,0.7517441860465116,0.6722256540697674,0.8211500726744185,
+Development,Chemotherapy before the scan,no,8,7,1,0,not estimated (too few patients),,,,,,,,,,,,,
+Development,Chemotherapy before the scan,missing,15,15,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Development,Treatment at the time of the scan,chemo,62,21,41,0,estimated,0.8745644599303135,0.7641986062717769,0.9617015098722415,0.8722415795586527,0.7700348432055749,0.9547038327526132,0.8943089430894309,0.7909407665505226,0.9709639953542393,0.8536585365853658,0.7502613240418118,0.9419279907084784,
+Development,Treatment at the time of the scan,RT,1,0,1,0,not estimated (too few patients),,,,,,,,,,,,,
+Development,Treatment at the time of the scan,none,126,81,45,0,estimated,0.8850480109739369,0.8090466392318244,0.9456858710562415,0.8600823045267489,0.7816117969821674,0.9314197530864197,0.90480109739369,0.8367352537722909,0.9602263374485597,0.7473251028806585,0.657997256515775,0.8353943758573388,
+Development,Treatment at the time of the scan,missing,0,0,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Radiotherapy before the scan,yes,39,17,22,0,estimated,0.8422459893048129,0.7084893048128342,0.9491978609625668,0.8877005347593583,0.7593582887700535,0.983957219251337,0.8556149732620321,0.7245989304812834,0.9545454545454545,0.9478609625668448,0.8743315508021391,0.9946524064171124,
+Held-out UCSF-ALPTDG,Radiotherapy before the scan,no,4,4,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Radiotherapy before the scan,missing,3,3,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Chemotherapy before the scan,yes,43,21,22,0,estimated,0.8571428571428571,0.7380952380952381,0.9523809523809524,0.9025974025974026,0.7922077922077922,0.9805194805194805,0.8787878787878787,0.7727272727272727,0.961038961038961,0.9274891774891775,0.8441017316017315,0.9892045454545454,
+Held-out UCSF-ALPTDG,Chemotherapy before the scan,no,2,2,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Chemotherapy before the scan,missing,1,1,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Treatment at the time of the scan,chemo,23,10,13,0,estimated,0.8461538461538461,0.6538461538461539,0.9846153846153847,0.8846153846153847,0.6923076923076923,1.0,0.9,0.7307692307692308,1.0,0.9653846153846154,0.8730769230769231,1.0,
+Held-out UCSF-ALPTDG,Treatment at the time of the scan,RT,1,1,0,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Treatment at the time of the scan,none,21,12,9,0,not estimated (too few patients),,,,,,,,,,,,,
+Held-out UCSF-ALPTDG,Treatment at the time of the scan,missing,1,1,0,0,not estimated (too few patients),,,,,,,,,,,,,
+External UCSD-PTGBM,Radiotherapy before the scan,yes,44,6,38,23,not estimated (too few patients),,,,,,,,,,,,,UCSD 'IDH missing' counts patients outside the 122 analysed (IDH not measured); they are not part of any AUROC.
+External UCSD-PTGBM,Radiotherapy before the scan,no,0,0,0,0,not estimated (too few patients),,,,,,,,,,,,,UCSD 'IDH missing' counts patients outside the 122 analysed (IDH not measured); they are not part of any AUROC.
+External UCSD-PTGBM,Radiotherapy before the scan,missing,78,6,72,33,not estimated (too few patients),,,,,,,,,,,,,UCSD 'IDH missing' counts patients outside the 122 analysed (IDH not measured); they are not part of any AUROC.
+External UCSD-PTGBM,Chemotherapy before the scan,yes,44,5,39,24,not estimated (too few patients),,,,,,,,,,,,,UCSD 'IDH missing' counts patients outside the 122 analysed (IDH not measured); they are not part of any AUROC.
+External UCSD-PTGBM,Chemotherapy before the scan,no,0,0,0,0,not estimated (too few patients),,,,,,,,,,,,,UCSD 'IDH missing' counts patients outside the 122 analysed (IDH not measured); they are not part of any AUROC.
+External UCSD-PTGBM,Chemotherapy before the scan,missing,78,7,71,32,not estimated (too few patients),,,,,,,,,,,,,UCSD 'IDH missing' counts patients outside the 122 analysed (IDH not measured); they are not part of any AUROC.
+External UCSD-PTGBM,Treatment at the time of the scan,not available,,,,,not available,,,,,,,,,,,,,

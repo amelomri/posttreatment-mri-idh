@@ -1,0 +1,30 @@
+data_root: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/data
+cohort_roots:
+  UCSF-PDGM: ${data_root}/UCSF-PDGM
+  UCSF-ALPTDG: ${data_root}/UCSF-ALPTDG
+  UCSD-PTGBM: ${data_root}/UCSD-PTGBM
+  LUMIERE: ${data_root}/LUMIERE
+nnunet:
+  model_folder: models/nnunet_v1
+  checkpoint: checkpoint_final.pth
+  folds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+  configuration: 3d_fullres
+  mirroring_tta: false
+  device: cuda
+work:
+  manifest: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/manifest.csv
+  links: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/patient_links.csv
+  patients: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/patients.csv
+  splits: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/splits.json
+  nnunet_inputs: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/nnunet_inputs
+  masks: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/masks
+  cache: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/cache
+  features: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/features
+  runs: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/runs
+  predictions: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/predictions
+  tables: /Users/amel/paper2_datacheck/out/appendixB_2026-11-27/frozen/work/tables

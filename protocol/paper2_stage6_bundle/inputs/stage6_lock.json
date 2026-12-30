@@ -1,0 +1,16 @@
+{
+ "prereg_sha256": "9352a1df824ce3b25456e5225c89e41c32b94cdc2e162b02de22f0e4f2aecbc3",
+ "code_sha256": "11a4821c2b2c67e6dae3aefaae745ba3820985bafa8c57cd4068d92a7c320756",
+ "split_sha256": "70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2",
+ "inputs": {
+  "dev_scans.csv": "180b59e970542ff9c4751bf2cccf8c4d7246294c110373d13210ae1e0f2bc70c",
+  "labels_dev.csv": "6d7fd83858074a051fae200eb01e4c8b2fbbb3a4dd2e7006ced9799fefa372cb",
+  "ages_dev.csv": "5e90a6d4cb5f35a5e0e349c22098e0283d1f55bc8dd46d7210edb81373973943",
+  "eligibility_dev.csv": "bfa4f5a559f0f8f1c16987f64a5ebc2f7cfcc4d9f3915e09c46eb1d1d82d6613",
+  "gate0_oof_alptdg.csv": "c15fb63f90ef3fb7ce690542efc5ffe12fe697c2b07ef618c97cdcba5b418db4",
+  "splits_v2.json": "70c678c8f6bb76e28b4a56c24fe2805b81dec40f8f4740b1e375d12106583fd2"
+ },
+ "prereg_frozen_copy": "PREREGISTRATION_stage6_frozen.md",
+ "prereg_frozen_at": "2026-12-02 20:22:29 CET",
+ "lock_written": "2026-12-02 20:22:29"
+}
