@@ -18,9 +18,9 @@ authors:
     given-names: Safya
     affiliation: "RISC Laboratory, ENIT, University of Tunis El Manar"
 license: MIT
-# To fill in after the upload: remove the "# " in front of the next two lines and replace the placeholders.
-# repository-code: "[repository URL]"
-# doi: "[Zenodo DOI]"
+version: "v1.0.0"
+repository-code: "https://github.com/amelomri/posttreatment-mri-idh"
+doi: "10.5281/zenodo.25835761"
 keywords:
   - Glioma
   - IDH mutation

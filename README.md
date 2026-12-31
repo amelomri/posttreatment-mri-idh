@@ -91,7 +91,7 @@ If you use this code, please cite the paper (full reference to be completed afte
 > Amel Omri, Khaoula ElBedoui, Giansalvo Cirrincione, Safya Belghith. Beyond Age and AUROC: Evaluating IDH Prediction
 > from Post-Treatment Glioma MRI under Domain Shift and Segmentation Errors. Manuscript submitted.
 
-and this repository: [repository URL] (versioned archive: [Zenodo DOI]). Citation metadata are in
+and this repository: https://github.com/amelomri/posttreatment-mri-idh (versioned archive: https://doi.org/10.5281/zenodo.25835761). Citation metadata are in
 [CITATION.cff](CITATION.cff).
 
 ## Licence
