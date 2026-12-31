@@ -123,7 +123,7 @@ Some code comments and configuration files of `code/paper2_radiogenomics/` (main
 
 | Internal name | Meaning |
 |---|---|
-| "Method 4.1" … "Method 4.6" in code comments | sections 4.1-4.6 of an early draft of the manuscript: preprocessing, segmentation model and masks, region-token CNN–Transformer, losses, segmentation-robust training, implementation. They do not match the section numbers of the paper (Methods are Section 3) or of the protocol |
+| "Method 4.1" … "Method 4.6" in code comments | sections 4.1-4.6 of an early draft of the manuscript: preprocessing, segmentation model and masks, region-token CNN–Transformer, losses, segmentation-robust training, implementation. They do not match the section numbers of the paper (Methods are Section 2) or of the protocol |
 | B1, B2, B3, B4 | baselines of the early design: B1 volumetric features, B2 PyRadiomics features, B3 3D ResNet-18, B4 multi-task segmentation–genotype network |
 | `configs/radiomics_params.yaml` (binWidth 0.1) | PyRadiomics settings of the early design (B2 in `src/radiogenomics/features.py`, local tests). The study's radiomics used `lambda_gate0/configs/radiomics_gate0.yaml` (binWidth 5) |
 | `configs/model.yaml` | base settings of the deep models. Each stage's variants override some keys; for example, `lambda_gate12/configs/gate12.yaml` sets random initialisation (`encoder: random`) and the loss weights of each arm. The defaults in `model.yaml` (`encoder: nnunet`, `lambda_supcon: 0.5`, `lambda_agree: 0.1`) are not the settings of every final model |

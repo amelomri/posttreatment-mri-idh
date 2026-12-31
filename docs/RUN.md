@@ -75,8 +75,46 @@ it, and that file is in `protocol/paper2_final_results/post_hoc_treatment_strata
 per-patient files or run outputs (for example `~/paper2_gate12_results`) are not in the repository; the scripts create
 them. On the cloud instances, the data, the code copies and the run folders are on the shared storage, under
 `~/amel-filesystem/paper2/` (each kit's `config.sh`). The images of each collection are in one folder per collection
-under `data_root` (`configs/paths.yaml`), in the providers' layout. The nnU-Net fold models go in
-`models/nnunet_v1/fold_<k>/checkpoint_final.pth`, next to the included `plans.json` and `dataset.json`.
+under `data_root` (`configs/paths.yaml`), in the providers' layout. In the project folder, the code that uses
+`configs/paths.yaml` expects the nnU-Net fold models in `models/nnunet_v1/fold_<k>/checkpoint_final.pth`, next to the
+included `plans.json` and `dataset.json`. The bundle preparation scripts read them from the earlier study's folders
+(below). On the cloud instances they are read from `~/amel-filesystem/brats/run_kit_main/models/`
+(`lambda_gate12/remote/run.sh` lines 99-102).
+
+**Folders of the earlier segmentation study (not included).** The scripts also read the folders below. Supply
+equivalent folders, or change the paths in the scripts and configuration files that name them.
+
+- `~/paper_cmig`: the earlier study's folder. It holds its launch kit for the cloud instances
+  (`run_kit/lambda_session`, with `models_md5_mac.txt`), its training code `brats_pipeline`, and its copy of
+  nnU-Net v2 (`run_kit/tools/`). Read by `lambda_gate0/config.sh`, `lambda_amend/mac/go_nnunet.sh` and the
+  `prepare_bundle_*.py` scripts.
+- `~/DGX_amel_mirror_20261019`: local copy of the earlier study's results. The five nnU-Net fold models are read from
+  `brats_v2_full/nnunet_data/nnUNet_results/Dataset902_BraTS2024Post/nnUNetTrainer_BratsV1__nnUNetPlans__3d_fullres/fold_<k>/checkpoint_final.pth`,
+  by `lambda_gate12/mac/prepare_bundle_gate12.py`, `lambda_stage6/mac/prepare_bundle_stage6.py`,
+  `lambda_amend/mac/prepare_bundle_amend.py` and `tests/local/make_fake_data.py`.
+- `~/brats_preprocessed`: the earlier study's preprocessed BraTS 2024 training cases
+  (`Dataset902_BraTS2024Post/nnUNetPlans_3d_fullres`). It is the source of the 594 preprocessed training cases of the
+  independent nnU-Net (`lambda_amend/mac/go_nnunet.sh`).
+- `~/training_data_additional`: the 231 additional raw BraTS 2024 cases of the independent nnU-Net
+  (`lambda_amend/mac/go_nnunet.sh`).
+- `~/paper2_datacheck`: not from the earlier study but this study's data-check folder. It holds the providers'
+  clinical tables, the label provenance rules (Appendix B) and their per-patient outputs. Read by
+  `code/paper2_final_prelaunch/audit_separation_ids_only.py`, `lambda_gate12/mac/prepare_bundle_gate12.py` and
+  `review_prep/` scripts. Its frozen configuration files are in `code/paper2_gate0_bundle/inputs/datacheck/frozen/`.
+
+**Notes on frozen files.** These files are frozen (their SHA-256 values are recorded), so they are left as they are:
+
+- `lambda_gate12/configs/gate12.yaml` line 74 says the bootstrap is "stratified by IDH (as Gate 0)". The "(as Gate 0)"
+  part is wrong: the development-stage bootstrap is stratified by IDH (`lambda_gate12/g12/stats.py`), but the
+  radiomics feasibility (Gate 0) bootstrap was not (`lambda_gate0/g0/stats.py`, 2000 resamples, seed 0).
+- PyRadiomics was installed from its release tag v3.1.0 (commit 6a761c4). The code records the version reported by
+  the package, `3.1.0a2.post8+g6a761c4`, and pip lists the installed package as `3.0.1a1`; both are that same v3.1.0
+  release.
+- Absolute paths of the original computer (`/Users/amel/...`) appear in some frozen files. Two are input files:
+  `code/paper2_gate0_bundle/inputs/datacheck/frozen/configs/paths.yaml` (the data-check configuration kept with the
+  frozen split) and `lambda_L2S/expected.json` (field `written_from`). If you reuse these files, replace those paths
+  with your own. In the freeze and lock records under `protocol/`, such paths only record where the files were; leave
+  them unchanged.
 
 ## Split file
 
@@ -258,8 +296,8 @@ Phase B, unblinded analysis (local):
 |---|---|
 | Table 3, AUROC (95% CI) column (held-out set) | `paper2_final_results/FINAL_final_20261218_2210_rerun1/primary.csv` |
 | Fig. 7 and the Brier column of Table 5 (external calibration: intercept, slope, Brier score; deciles) | `paper2_final_results/FINAL_final_20261218_2210_rerun1/calibration_ucsd.csv`, `calibration_deciles_*.csv` (same folder), `paper2_final_results/figures_20261221/fig_b_calibration_values.csv` |
-| Section 4.2, net benefit (held-out set) | `paper2_final_results/FINAL_final_20261218_2210_rerun1/decision_curve_heldout.csv` |
-| Section 4.5, pre-operative imaging (UCSF-PDGM vs UCSF-ALPTDG) | `paper2_final_results/FINAL_final_20261218_2210_rerun1/rq1.csv` |
+| Section 3.2, net benefit (held-out set) | `paper2_final_results/FINAL_final_20261218_2210_rerun1/decision_curve_heldout.csv` |
+| Section 3.5, pre-operative imaging (UCSF-PDGM vs UCSF-ALPTDG) | `paper2_final_results/FINAL_final_20261218_2210_rerun1/rq1.csv` |
 | Table 6, Tables S8 and S9 (architectural ablations) | `paper2_ablation_results/ANALYSIS/auroc_*.csv`, `stability_*.csv` (same folder) |
 | Table S5 (treatment strata) | `paper2_final_results/post_hoc_treatment_strata_20261220/table.csv` and `table.md` |
 | Table S3 note (deterministic vs mixed-precision inference) | `paper2_amend_results/FINAL/deterministic_vs_mixed_precision.csv` |
