@@ -17,7 +17,11 @@ term used in the paper and its supplement.
 | Stage 6, "final stage (development part)", `lambda_stage6`, `stage6_*` | final model specification (segmentation-robust model, out-of-fold masks, classical refits, thresholds) |
 | amendment, `amend`, `lambda_amend`, `AMEND_*` | segmentation-robustness amendment |
 | amendment A | independent nnU-Net (part of the segmentation-robustness amendment) |
-| amendment B, deterministic re-inference, `det` | deterministic inference (part of the segmentation-robustness amendment); frozen decision thresholds |
+| amendment B, deterministic re-inference, `det`, `detinf`, `post__detinf` | deterministic inference (part of the segmentation-robustness amendment; `g12/detinf.py`); frozen decision thresholds |
+| pass c, pass d (`lambda_amend/mac/go_amend.sh`) | the two deterministic re-inference passes of the amendment: c with the eligible-fold masks (expert mask, automatic mask, single corrections, region ablation), d with the independent masks (expert mask, independent mask, single corrections) |
+| rule B | the deterministic inference rule of amendment B; in the final evaluation, the final probability of a model is the mean of its 15 fold models under this rule |
+| `post__rq3`, `post__xai` (final model specification) | cloud jobs of two development analyses: RQ3 (predictions under the expert mask, the automatic mask and single corrections, 94 eligible patients) and the region-token explanation (each region token replaced in turn by the learned absent-region token; exploratory) (`g12/post.py`) |
+| `rq3rad`, `xaivol` (`lambda_stage6/mac/stage6_mac.py`) | radiomics checks of RQ3 (radiomics features of the RQ3 mask conditions), and the volumetric explanation (standardised coefficients of volumes + age) |
 | addendum, `ADDENDUM_*`, `freeze_addendum.sh` | evaluation addendum (quality-control rule for failed automatic masks; second-stage models) |
 | addendum to Gates 1 and 2, `addendum_gate12.py` | addendum on secondary comparisons and time-since-surgery strata |
 | implementation addendum, implementation notes | implementation addendum and implementation notes of the final evaluation |
@@ -100,15 +104,29 @@ Note: the Phase A steps A1–A3 are unrelated to the ablations A1–A3 below.
 |---|---|
 | `expert` | expert masks |
 | `auto`, eligible-fold masks, `M2_f0` … `M2_f4` | out-of-fold automatic masks (the nnU-Net fold model that never saw the patient) |
-| `M1` | five-fold ensemble mask, used only when no fold model was eligible |
+| `M1` | five-fold ensemble mask, used when no fold model had seen the patient (all five fold models eligible; `g12.inputs.mask_source`). A patient seen by every fold model gets no automatic mask |
 | `indep` | independent automatic masks (independent nnU-Net) |
 | `relabelET`, `restoreET` conditions | single-error corrections (Section D) |
-| `models/nnunet_v1` | nnU-Net segmentation models of the earlier study (five folds, BraTS 2024) |
+| `models/nnunet_v1` | nnU-Net segmentation models of the earlier study (five folds, BraTS 2024); only their plans and dataset description are included |
+| `Paper 1`, `brats_pipeline`, `nnUNetTrainer_BratsV1`, `nnUNet-master` | the earlier segmentation study, its training code, its nnU-Net trainer and its own copy of nnU-Net v2 (none of them is in this repository; see [environment/README.md](../environment/README.md#independent-nnu-net)) |
+| `LOCKED_heldout_*.parquet` ("LOCKED tables") | held-out radiomics, volumetric, age and strata tables, set aside by the radiomics feasibility analysis (`lambda_gate0/g0/tables.py`) and not read before the final stage |
 | ALPTDG, `UCSF-ALPTDG` | UCSF-ALPTDG (development and held-out set) |
 | PDGM, `UCSF-PDGM` | UCSF-PDGM (pre-operative cohort) |
 | UCSD, `UCSD-PTGBM` | UCSD-PTGBM (external cohort) |
 | `dev`, `heldout`, `alptdg_heldout` | development set, held-out set |
 | `visit 1`, `visit 2` | first and second post-treatment examination |
+
+## Names from the early design of the project
+
+Some code comments and configuration files of `code/paper2_radiogenomics/` (mainly `src/radiogenomics/` and
+`configs/`) date from before the protocol was written.
+
+| Internal name | Meaning |
+|---|---|
+| "Method 4.1" … "Method 4.6" in code comments | sections 4.1-4.6 of an early draft of the manuscript: preprocessing, segmentation model and masks, region-token CNN–Transformer, losses, segmentation-robust training, implementation. They do not match the section numbers of the paper (Methods are Section 3) or of the protocol |
+| B1, B2, B3, B4 | baselines of the early design: B1 volumetric features, B2 PyRadiomics features, B3 3D ResNet-18, B4 multi-task segmentation–genotype network |
+| `configs/radiomics_params.yaml` (binWidth 0.1) | PyRadiomics settings of the early design (B2 in `src/radiogenomics/features.py`, local tests). The study's radiomics used `lambda_gate0/configs/radiomics_gate0.yaml` (binWidth 5) |
+| `configs/model.yaml` | base settings of the deep models. Each stage's variants override some keys; for example, `lambda_gate12/configs/gate12.yaml` sets random initialisation (`encoder: random`) and the loss weights of each arm. The defaults in `model.yaml` (`encoder: nnunet`, `lambda_supcon: 0.5`, `lambda_agree: 0.1`) are not the settings of every final model |
 
 ## Folders
 

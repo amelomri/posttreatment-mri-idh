@@ -18,7 +18,9 @@ authors:
     given-names: Safya
     affiliation: "RISC Laboratory, ENIT, University of Tunis El Manar"
 license: MIT
-repository-code: ""
+# To fill in after the upload: remove the "# " in front of the next two lines and replace the placeholders.
+# repository-code: "[repository URL]"
+# doi: "[Zenodo DOI]"
 keywords:
   - Glioma
   - IDH mutation

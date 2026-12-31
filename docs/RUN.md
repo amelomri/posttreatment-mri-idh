@@ -9,10 +9,10 @@ record it, and the inputs each step expects. It describes what was done; it is n
 - **Folders.** `code/` repeats the folders of the computer that ran the study: `code/paper2_radiogenomics/` was the
   project folder, and `code/paper2_final_results/`, `code/paper2_final_prelaunch/` and `code/paper2_*_bundle/inputs/`
   were the results, pre-launch and input folders from which further code ran. The scripts refer to these folders
-  relative to the home folder (for example `~/paper2_radiogenomics`, `~/paper2_final_bundle`). To rerun a step, place
-  the folders in your home folder or change the paths in the stage's `config.sh` and in
-  `code/paper2_radiogenomics/configs/paths.yaml`.
-- **Environments.** The package versions of each environment are in [`environment/`](../environment/).
+  relative to the home folder (for example `~/paper2_radiogenomics`, `~/paper2_final_bundle`), so the folders must be
+  rebuilt in your home folder; see [Folder layout](#folder-layout).
+- **Environments.** See [Installing the environments](#installing-the-environments). The package versions are in
+  [`environment/`](../environment/).
 - **GPU steps.** The training and inference steps ran on rented cloud instances with one NVIDIA A100-SXM4-40GB GPU
   each. The launch scripts (`go_*.sh`, `mac/lambda_api.py`, `stop_*.sh`, `status_*.sh`) call the cloud provider's
   API with the user's own key, kept outside the repository; on another provider, run each kit's `remote/` script on
@@ -22,12 +22,107 @@ record it, and the inputs each step expects. It describes what was done; it is n
   [PROTOCOL_HASHES.md](../protocol/PROTOCOL_HASHES.md).
 - **Internal names** (Gate 0, Stage 6, Phase A, ...) are explained in [NAME_MAP.md](NAME_MAP.md).
 - **Data and identifiers.** The scripts expect your own copy of the data, with the providers' identifiers, and a
-  split file. Some code files, and all protocol texts, are redacted copies in which patient identifiers are replaced
-  by codes (`PID0001`, `EXAM0001`, ...; see [REDACTIONS.md](../protocol/REDACTIONS.md)). They show the exact logic
-  that was run, but they will not run on real data until the codes are replaced by your own identifiers. See also
-  the end of this page.
+  split file ([Split file](#split-file)). Some code files, and all protocol texts, are redacted copies in which
+  patient identifiers are replaced by codes (`PID0001`, `EXAM0001`, ...; see [REDACTIONS.md](../protocol/REDACTIONS.md)).
+  They show the exact logic that was run, but they will not run on real data until the codes are replaced by your own
+  identifiers. See also the end of this page.
+- **Segmentation models.** The five nnU-Net fold models of the earlier segmentation study and the independent nnU-Net
+  are not included (weights or training code); their SHA-256 values are in
+  [nnunet_sha256.json](../protocol/paper2_final_bundle/inputs/nnunet_sha256.json). See step 4.2.
 
 Paths below are relative to `code/paper2_radiogenomics/` unless they start with `code/`.
+
+## Installing the environments
+
+Each kit builds its own environment with the script below; the package lists recorded during the study are in
+[`environment/`](../environment/README.md), with the commands to install them on another computer (GPU or CPU).
+
+| Step | Where | Environment built by | Recorded package list |
+|---|---|---|---|
+| 1, cloud part | cloud instance | `lambda_gate0/remote/setup_env.sh <venv> <outputs>`: `remote/requirements_gate0.txt`, PyRadiomics from its tag v3.1.0 and TabPFN 2.0.9, on the cloud image's system packages | `requirements-radiomics.txt` (record only; to reproduce, use `requirements-analysis-local.txt`) |
+| 1, local part, and the local analyses (for example steps 3.3, 4.4, 5, 6.11 and 7) | local computer (CPU) | `lambda_gate0/mac/setup_mac_env.sh` (Python 3.10, `~/venvs/gate0`) | `requirements-analysis-local.txt` |
+| local bundle preparation, checks and rehearsals of steps 2 to 6 (for example `lambda_gate12/mac/prepare_bundle_gate12.py`, `lambda_final/mac/prescan_fs.py`) | local computer (CPU) | `~/venvs/gate12`: `lambda_gate12/remote/requirements_gate12.txt` with the CPU builds of PyTorch 2.7.0 and torchvision 0.22.0 (no creation script in the repository) | `requirements-deep.txt` without its CUDA-only lines |
+| 2, 3, 4.3, ablations | cloud GPU | `<kit>/remote/setup_env.sh <venv> <logs>` (`lambda_gate12`, `lambda_stage6`, `lambda_amend`, `lambda_ablation_20261228/kit`): PyTorch 2.7.0 and torchvision 0.22.0 from the CUDA 12.6 index, then `remote/requirements_<kit>.txt`, then `pip check` | `requirements-deep.txt` |
+| 4.2, training of the independent nnU-Net | cloud GPU | `lambda_amend/nnunet/run_nnunet.sh` lines 56-61, with the earlier segmentation study's code (not included) | not recorded |
+| 6, Phase A | cloud GPU | `lambda_final/remote/run_final.sh` builds both: the amendment environment (`lambda_amend/remote/setup_env.sh`) and the radiomics environment (`lambda_gate0/remote/setup_env.sh`) | `requirements-deep.txt`, `requirements-radiomics.txt` |
+
+## Folder layout
+
+The repository splits each folder of the study across `code/`, `protocol/` and `results/`. To rerun, merge the
+folders of the same name under `code/`, `protocol/` and `results/` into one folder of that name in your home folder,
+where it was during the study (for example `~/paper2_final_results`). Changing the paths in a stage's
+`config.sh` and in `configs/paths.yaml` is not enough: many Python files use `Path.home()` and many shell scripts use
+`$HOME` or `~/` directly.
+
+```
+~/paper2_radiogenomics/      code/paper2_radiogenomics + protocol/paper2_radiogenomics (project folder)
+~/paper2_gate0_bundle/       code/paper2_gate0_bundle + protocol/paper2_gate0_bundle
+~/paper2_gate0_lambda/       protocol/paper2_gate0_lambda (radiomics feasibility run folder)
+~/paper2_gate12_bundle/      protocol/paper2_gate12_bundle
+~/paper2_stage6_bundle/      protocol/paper2_stage6_bundle
+~/paper2_stage6_results/     protocol/paper2_stage6_results + results/paper2_stage6_results
+~/paper2_amend_bundle/       protocol/paper2_amend_bundle
+~/paper2_amend_results/      protocol/paper2_amend_results + results/paper2_amend_results
+~/paper2_final_prelaunch/    code/paper2_final_prelaunch + protocol/paper2_final_prelaunch
+~/paper2_final_bundle/       code/paper2_final_bundle + protocol/paper2_final_bundle
+~/paper2_final_results/      code/paper2_final_results + protocol/paper2_final_results + results/paper2_final_results
+~/paper2_ablation_bundle/    protocol/paper2_ablation_bundle
+~/paper2_ablation_results/   results/paper2_ablation_results
+```
+
+For example, `code/paper2_final_results/post_hoc_treatment_strata_20261220/part2_table.py` expects `RULES.md` beside
+it, and that file is in `protocol/paper2_final_results/post_hoc_treatment_strata_20261220/`. Folders that hold only
+per-patient files or run outputs (for example `~/paper2_gate12_results`) are not in the repository; the scripts create
+them. On the cloud instances, the data, the code copies and the run folders are on the shared storage, under
+`~/amel-filesystem/paper2/` (each kit's `config.sh`). The images of each collection are in one folder per collection
+under `data_root` (`configs/paths.yaml`), in the providers' layout. The nnU-Net fold models go in
+`models/nnunet_v1/fold_<k>/checkpoint_final.pth`, next to the included `plans.json` and `dataset.json`.
+
+## Split file
+
+The patient-level split is a JSON file, `splits.json`, copied into the input bundles of the later steps as
+`splits_v2.json`. The first version is written by `src/radiogenomics/splits.py`; step 1 checks its SHA-256
+(`g0.verify_data split`) and `g0.resplit` writes the final version 2 (after the duplicate check). The later steps read
+it with `g12.inputs.split()`, which uses only `folds` and `heldout`. Every stage first checks the file's SHA-256
+against `split_sha256` in its configuration (for example `lambda_gate12/configs/gate12.yaml` line 5), so a split of
+your own needs its own SHA-256 there.
+
+| Key | Type | Content |
+|---|---|---|
+| `folds` | list of 5 lists of strings | patient IDs of the development folds 0 to 4 |
+| `heldout` | list of strings | patient IDs of the held-out set |
+| `external` | list of strings | patient IDs of the external collections (test only) |
+| `excluded_conflicts` | list of strings | patients excluded because their genotype disagrees between examinations |
+| `suspected_duplicates_merged` | list of pairs of strings | suspected duplicates merged into one patient (`"<collection>:<provider key>"`) |
+| `created` | string | date and time of writing (ISO 8601) |
+| `seed` | integer | random seed of the split |
+| `manifest_sha256` | string | SHA-256 of the scan manifest the split was built from |
+| `parent_sha256` | string (version 2 only) | SHA-256 of version 1 |
+| `rejected_by_image_check` | list of pairs of strings (version 2 only) | suspected links rejected by the duplicate check |
+
+Patient IDs are the project's own patient IDs, one per patient over all collections. A minimal example with two
+patients (codes, not real identifiers):
+
+```json
+{
+ "created": "2026-01-01T00:00:00",
+ "seed": 0,
+ "manifest_sha256": "<SHA-256 of manifest.csv>",
+ "folds": [["PID0001"], [], [], [], []],
+ "heldout": ["PID0002"],
+ "external": [],
+ "excluded_conflicts": [],
+ "suspected_duplicates_merged": []
+}
+```
+
+## Quick check without data
+
+`tests/local/` holds the local end-to-end test on synthetic scans (`make_fake_data.py`, `run_local_test.sh`,
+`run_laptop_rehearsal.sh`). It was written for the study's computer. `make_fake_data.py` takes metadata rows of
+UCSF-PDGM patients from your copy of that collection and links the five nnU-Net fold checkpoints (not included). The
+scripts expect a test environment at `~/venvs/paper2_local`, and the `tests/local/README.md` they mention is not
+included. These tests therefore do not run from the repository alone.
 
 ## 1. Radiomics feasibility analysis and split (`lambda_gate0`)
 
@@ -38,7 +133,8 @@ failed check.
 1. Local preparation: `lambda_gate0/mac/setup_mac_env.sh` (local radiomics environment), then
    `lambda_gate0/mac/1_prepare_bundle.sh` (input bundle of the cloud run).
 2. `lambda_gate0/mac/2_run_on_lambda.sh` starts `lambda_gate0/remote/pipeline.sh` on a cloud instance. In order:
-   `remote/setup_env.sh`; `g0.verify_data split` (first split); for each collection `g0.verify_data`,
+   `remote/setup_env.sh`; `g0.verify_data split` (SHA-256 check of the frozen first split, written earlier by
+   `src/radiogenomics/splits.py`); for each collection `g0.verify_data`,
    `g0.image_checks` and `g0.extract` (PyRadiomics and volumetric features; `remote/get_pdgm.sh` downloads UCSF-PDGM
    from TCIA); `g0.dup_check` (duplicate check); `g0.resplit` (final split); `g0.leakcheck split`; `g0.tables`;
    `g0.leakcheck tables`; `g0.gate0 --selftest`; `g0.gate0 --mode shuffled` (shuffled labels); `g0.parta_checks`.
@@ -69,9 +165,11 @@ predictions of step 1; development images and masks on the cloud storage.
 1. `lambda_stage6/mac/prepare_bundle_stage6.py` and `lambda_stage6/mac/freeze_stage6.sh` (lock
    `protocol/paper2_stage6_bundle/inputs/stage6_lock.json`).
 2. `lambda_stage6/mac/go_stage6.sh` and `go_worker_stage6.sh` run `lambda_stage6/remote/run.sh` (`g12/stage6.py`):
-   out-of-fold automatic masks from the five fold models, the 15 segmentation-robust runs, then the model list and the
-   development analyses of the masks and of the volumetric explanations (`post__rq3`, `post__xai`).
-3. `lambda_stage6/mac/analyse_stage6.sh` runs `stage6_mac.py` (classical refits, thresholds) and `report_stage6.py`.
+   out-of-fold automatic masks from the five fold models, the 15 segmentation-robust runs, then the model list and two
+   development analyses: RQ3, the predictions under the expert mask, the automatic mask and its single corrections
+   (`post__rq3`), and the region-token explanation (`post__xai`).
+3. `lambda_stage6/mac/analyse_stage6.sh` runs `stage6_mac.py` (classical refits, thresholds, radiomics checks of RQ3
+   `rq3rad`, volumetric explanation `xaivol`) and `report_stage6.py`.
    SHA-256 of the final classical models: `protocol/paper2_stage6_results/FINAL/SHA256_final_models.txt`.
 
 ## 4. Segmentation-robustness amendment and evaluation addendum (`lambda_amend`)
@@ -81,6 +179,20 @@ predictions of step 1; development images and masks on the cloud storage.
 2. Independent nnU-Net: `lambda_amend/nnunet/prepare_dataset.py`, `fingerprint_825.py` and `check_conversion.py`
    locally, then `lambda_amend/mac/go_nnunet.sh` runs `lambda_amend/nnunet/run_nnunet.sh` and `train_all.py` on an
    instance (825 BraTS 2024 scans; the case lists are not included).
+   **The training code of the independent nnU-Net is not in this repository.** It belongs to the earlier
+   segmentation study: `train_all.py` and `run_nnunet.sh` (lines 56-61) call that study's launcher (`brats_pipeline`),
+   its trainer `nnUNetTrainer_BratsV1` and its own copy of nnU-Net v2 (`nnUNet-master`), in an environment that was
+   not recorded ([environment/README.md](../environment/README.md#independent-nnu-net)). The weights are not included
+   either. The SHA-256 of the trained model is in
+   [nnunet_sha256.json](../protocol/paper2_final_bundle/inputs/nnunet_sha256.json) (entry `independent`, next to
+   the five fold models). Its masks are predicted and used by this study's code, which is included:
+   - development patients: `lambda_amend/g12/masks_indep.py` (masks, run at the end of `run_nnunet.sh`),
+     `lambda_amend/g12/detinf.py` (deterministic re-inference, pass d), `lambda_amend/mac/amend_mac.py`
+     (radiomics features), `amend_analyses.py`, `qc_indep_report.py` and `qc_sensitivity_indep.py`;
+   - final evaluation: `lambda_final/fin/a1_masks.py` (masks of the held-out and external examinations),
+     `fin/conds.py` (mask conditions), `fin/a2_infer.py` and `fin/a3_radiomics.py`, then `mac/phase_b.py` with
+     `mac/phaseb_lib.py`;
+   - ablations: `lambda_ablation_20261228/kit/g12/ablation.py` and `kit/mac/analyse_ablation.py`.
 3. `lambda_amend/mac/go_amend.sh` and `go_worker_amend.sh` run `lambda_amend/remote/run.sh`: deterministic
    re-inference and the independent masks of the development patients.
 4. `lambda_amend/mac/analyse_amend.sh` runs `amend_mac.py`, `amend_analyses.py`, `thresholds_det.py` (frozen decision
@@ -136,7 +248,9 @@ Phase B, unblinded analysis (local):
   `dryrun_ablation.py`, `freeze_ablation.sh` (lock `protocol/paper2_ablation_bundle/inputs/ablation_lock.json`),
   `go_ablation.sh` (runs `kit/remote/run.sh` on the instances), `copyback_ablation.sh`, then `analyse_ablation.py`.
   The dated code copy is `lambda_ablation_20261228/src`, `configs` and `models`.
-- Checks for the revision: `review_prep/*/scripts/`.
+- Checks for the revision: `review_prep/*/scripts/`. These post hoc scripts read private logs and files that are not
+  in this repository (decision logs, the final report, per-patient outputs). They are included to show the exact
+  computations, but they cannot be re-run from the repository alone.
 
 ## Where the paper's tables come from
 

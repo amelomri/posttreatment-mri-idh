@@ -39,6 +39,15 @@ analyses added after the final evaluation are labelled as such.
 versions of the redacted files. The data must be obtained from their providers
 ([docs/DATA_ACCESS.md](docs/DATA_ACCESS.md)).
 
+**Segmentation models.** The training code of the segmentation models is not in this repository either: the five
+nnU-Net fold models and the independent nnU-Net were trained with the earlier segmentation study's own code and its
+own copy of nnU-Net v2. The SHA-256 values of the trained models are listed in
+[protocol/paper2_final_bundle/inputs/nnunet_sha256.json](protocol/paper2_final_bundle/inputs/nnunet_sha256.json). The
+code that predicts and uses the masks of the independent nnU-Net is included: mainly
+`code/paper2_radiogenomics/lambda_amend/g12/masks_indep.py` and `detinf.py` (development patients) and
+`code/paper2_radiogenomics/lambda_final/fin/a1_masks.py` and `conds.py` (final evaluation); the full list is in
+[docs/RUN.md](docs/RUN.md), step 4.2.
+
 The code keeps its internal names (for example Gate 0, Stage 6, Phase A), because the recorded paths and SHA-256 values
 depend on them. [docs/NAME_MAP.md](docs/NAME_MAP.md) maps each internal name to the term used in the paper.
 
@@ -82,7 +91,8 @@ If you use this code, please cite the paper (full reference to be completed afte
 > Amel Omri, Khaoula ElBedoui, Giansalvo Cirrincione, Safya Belghith. Beyond Age and AUROC: Evaluating IDH Prediction
 > from Post-Treatment Glioma MRI under Domain Shift and Segmentation Errors. Manuscript submitted.
 
-and this repository (Zenodo DOI to be added). Citation metadata are in [CITATION.cff](CITATION.cff).
+and this repository: [repository URL] (versioned archive: [Zenodo DOI]). Citation metadata are in
+[CITATION.cff](CITATION.cff).
 
 ## Licence
 
